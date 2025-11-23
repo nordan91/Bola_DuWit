@@ -1,0 +1,47 @@
+import 'package:get/get.dart';
+
+import 'package:bola_duwit/app/modules/about/views/about_view.dart';
+import 'package:bola_duwit/app/modules/add_product/bindings/add_product_binding.dart';
+import 'package:bola_duwit/app/modules/add_product/views/add_product_view.dart';
+import 'package:bola_duwit/app/modules/edit_product/bindings/edit_product_binding.dart';
+import 'package:bola_duwit/app/modules/edit_product/views/edit_product_view.dart';
+import 'package:bola_duwit/app/modules/edit_profile/bindings/edit_profile_binding.dart';
+import 'package:bola_duwit/app/modules/edit_profile/views/edit_profile_view.dart';
+import 'package:bola_duwit/app/modules/forgot_password/bindings/forgot_password_binding.dart';
+import 'package:bola_duwit/app/modules/forgot_password/views/forgot_password_view.dart';
+import 'package:bola_duwit/app/modules/help_center/views/help_center_view.dart';
+import 'package:bola_duwit/app/modules/home/bindings/home_binding.dart';
+import 'package:bola_duwit/app/modules/home/views/home_view.dart';
+import 'package:bola_duwit/app/modules/login/bindings/login_binding.dart';
+import 'package:bola_duwit/app/modules/login/views/login_view.dart';
+import 'package:bola_duwit/app/modules/product_detail/bindings/product_detail_binding.dart';
+import 'package:bola_duwit/app/modules/product_detail/views/product_detail_view.dart';
+import 'package:bola_duwit/app/modules/register/bindings/register_binding.dart';
+import 'package:bola_duwit/app/modules/register/views/register_view.dart';
+import 'package:bola_duwit/app/modules/splash/bindings/splash_binding.dart';
+import 'package:bola_duwit/app/modules/splash/views/splash_view.dart';
+import 'package:bola_duwit/app/modules/store_detail/bindings/store_detail_binding.dart';
+import 'package:bola_duwit/app/modules/store_detail/views/store_detail_view.dart';
+
+part 'app_routes.dart';
+
+class AppPages {
+  AppPages._();
+
+  static const INITIAL = Routes.splash;
+
+  static final routes = [
+    GetPage(name: _Paths.splash, page: () => const SplashView(), binding: SplashBinding()),
+    GetPage(name: _Paths.home, page: () => const HomeView(), binding: HomeBinding()),
+    GetPage(name: _Paths.login, page: () => const LoginView(), binding: LoginBinding()),
+    GetPage(name: _Paths.register, page: () => const RegisterView(), binding: RegisterBinding()),
+    GetPage(name: _Paths.productDetail, page: () => const ProductDetailView(), binding: ProductDetailBinding(), transition: Transition.cupertino),
+    GetPage(name: _Paths.storeDetail, page: () => const StoreDetailView(), binding: StoreDetailBinding(), transition: Transition.cupertino),
+    GetPage(name: _Paths.addProduct, page: () => const AddProductView(), binding: AddProductBinding()),
+    GetPage(name: _Paths.editProduct, page: () => const EditProductView(), binding: EditProductBinding()),
+    GetPage(name: _Paths.forgotPassword, page: () => const ForgotPasswordView(), binding: ForgotPasswordBinding()),
+    GetPage(name: _Paths.editProfile, page: () => const EditProfileView(), binding: EditProfileBinding()),
+    GetPage(name: _Paths.about, page: () => const AboutView()),
+    GetPage(name: _Paths.helpCenter, page: () => const HelpCenterView()),
+  ];
+}

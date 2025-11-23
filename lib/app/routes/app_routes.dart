@@ -1,0 +1,33 @@
+part of 'app_pages.dart';
+
+abstract class Routes {
+  Routes._();
+  static const splash = _Paths.splash;
+  static const home = _Paths.home;
+  static const login = _Paths.login;
+  static const register = _Paths.register;
+  static const productDetail = _Paths.productDetail;
+  static const storeDetail = _Paths.storeDetail;
+  static const addProduct = _Paths.addProduct;
+  static const editProduct = _Paths.editProduct;
+  static const forgotPassword = _Paths.forgotPassword;
+  static const editProfile = _Paths.editProfile;
+  static const about = _Paths.about;
+  static const helpCenter = _Paths.helpCenter;
+}
+
+abstract class _Paths {
+  _Paths._();
+  static const splash = '/splash';
+  static const home = '/home';
+  static const login = '/login';
+  static const register = '/register';
+  static const productDetail = '/product-detail';
+  static const storeDetail = '/store-detail';
+  static const addProduct = '/add-product';
+  static const editProduct = '/edit-product';
+  static const forgotPassword = '/forgot-password';
+  static const editProfile = '/edit-profile';
+  static const about = '/about';
+  static const helpCenter = '/help-center';
+}
