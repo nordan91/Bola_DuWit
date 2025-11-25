@@ -21,10 +21,11 @@ class HomeController extends GetxController {
   final RxString userEmail = 'No email'.obs;
   final RxString userRole = 'guest'.obs;
   final RxString userStatus = 'pending'.obs;
-  
+
   // --- GUEST STATE ---
   final isProductLoading = true.obs;
   final products = <Product>[].obs;
+  final searchedProducts = <Product>[].obs;
 
   // --- UMKM STATE ---
   final isUmkmProfileLoading = true.obs;
@@ -61,13 +62,17 @@ class HomeController extends GetxController {
         const UmkmProfileTabView(),
       ];
       navbarItems = const [
-        BottomNavigationBarItem(icon: Icon(Icons.storefront_outlined), label: 'Toko Saya'),
-        BottomNavigationBarItem(icon: Icon(Icons.inventory_2_outlined), label: 'Produk'),
-        BottomNavigationBarItem(icon: Icon(Icons.account_circle_outlined), label: 'Profil'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.storefront_outlined), label: 'Toko Saya'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.inventory_2_outlined), label: 'Produk'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.account_circle_outlined), label: 'Profil'),
       ];
       fetchUmkmProfile();
       fetchUmkmProducts();
-    } else { // Guest
+    } else {
+      // Guest
       pages = [
         const HomeTabView(),
         const Center(child: Text('Halaman Pencarian')),
@@ -78,9 +83,11 @@ class HomeController extends GetxController {
         BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
         BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Cari'),
         BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: 'Peta'),
-        BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: 'Profil'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline), label: 'Profil'),
       ];
       fetchProducts();
+      fetchUmkmProfile(); // Cek apakah user punya toko
     }
   }
 
@@ -89,7 +96,7 @@ class HomeController extends GetxController {
       isUmkmProfileLoading.value = true;
       final response = await apiProvider.getUmkmProfile();
       if (response.isOk && response.body['success']) {
-        if(response.body['data'] != null) {
+        if (response.body['data'] != null) {
           umkmProfile.value = UmkmProfile.fromJson(response.body['data']);
         } else {
           umkmProfile.value = null;
@@ -106,12 +113,14 @@ class HomeController extends GetxController {
       final response = await apiProvider.getGuestProducts();
       if (response.isOk && response.body['success']) {
         final List<dynamic> productData = response.body['data'];
-        products.assignAll(productData.map((data) => Product.fromJson(data)).toList());
+        products.assignAll(
+            productData.map((data) => Product.fromJson(data)).toList());
       } else {
-        Get.snackbar('Gagal Memuat', response.body['message'] ?? 'Tidak bisa mengambil data produk.');
+        Get.snackbar('Gagal Memuat',
+            response.body['message'] ?? 'Tidak bisa mengambil data produk.');
       }
     } catch (e) {
-       Get.snackbar('Error', 'Gagal terhubung ke server: $e');
+      Get.snackbar('Error', 'Gagal terhubung ke server: $e');
     } finally {
       isProductLoading.value = false;
     }
@@ -123,7 +132,8 @@ class HomeController extends GetxController {
       final response = await apiProvider.getUmkmProducts();
       if (response.isOk && response.body['success']) {
         final List<dynamic> productData = response.body['data'];
-        umkmProducts.assignAll(productData.map((data) => Product.fromJson(data)));
+        umkmProducts
+            .assignAll(productData.map((data) => Product.fromJson(data)));
       }
     } finally {
       isUmkmProductsLoading.value = false;
@@ -132,7 +142,7 @@ class HomeController extends GetxController {
 
   Future<void> toggleStoreStatus() async {
     if (umkmProfile.value == null) return;
-    
+
     final response = await apiProvider.toggleStoreStatus();
     if (response.isOk && response.body['success']) {
       umkmProfile.value = UmkmProfile.fromJson(response.body['data']);
@@ -146,5 +156,14 @@ class HomeController extends GetxController {
     box.remove('token');
     box.remove('user');
     Get.offAllNamed(Routes.login);
+  }
+
+  void searchProducts(String query) {
+    if (query.isEmpty) {
+      searchedProducts.assignAll(products);
+    } else {
+      searchedProducts.assignAll(products.where((product) =>
+          product.namaProduk.toLowerCase().contains(query.toLowerCase())));
+    }
   }
 }

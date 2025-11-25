@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../../controllers/home_controller.dart';
 
 class ProfileTabView extends GetView<HomeController> {
-  const ProfileTabView({Key? key}) : super(key: key);
+  const ProfileTabView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +23,8 @@ class ProfileTabView extends GetView<HomeController> {
             // --- User Info Card ---
             Card(
               elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Row(
@@ -45,8 +46,9 @@ class ProfileTabView extends GetView<HomeController> {
                           ),
                           Text(
                             controller.userEmail.value,
-                            style: AppTheme.bodyText.copyWith(color: Colors.grey[600]),
-                             overflow: TextOverflow.ellipsis,
+                            style: AppTheme.bodyText
+                                .copyWith(color: Colors.grey[600]),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -66,15 +68,15 @@ class ProfileTabView extends GetView<HomeController> {
                   title: 'Pengaturan Akun',
                   onTap: () => Get.toNamed(Routes.editProfile),
                 ),
-                 _buildMenuItem(
+                _buildMenuItem(
                   icon: Icons.history,
                   title: 'Riwayat Transaksi',
                   onTap: () {},
                 ),
               ],
             ),
-             const SizedBox(height: 16),
-             _buildMenuSection(
+            const SizedBox(height: 16),
+            _buildMenuSection(
               title: 'Info & Bantuan',
               children: [
                 _buildMenuItem(
@@ -82,7 +84,7 @@ class ProfileTabView extends GetView<HomeController> {
                   title: 'Pusat Bantuan',
                   onTap: () => Get.toNamed(Routes.helpCenter),
                 ),
-                 _buildMenuItem(
+                _buildMenuItem(
                   icon: Icons.info_outline,
                   title: 'Tentang Aplikasi',
                   onTap: () => Get.toNamed(Routes.about),
@@ -94,7 +96,10 @@ class ProfileTabView extends GetView<HomeController> {
             // --- Logout Button ---
             ListTile(
               leading: const Icon(Icons.logout, color: AppTheme.primaryColor),
-              title: const Text('Keluar', style: TextStyle(color: AppTheme.primaryColor, fontWeight: FontWeight.bold)),
+              title: const Text('Keluar',
+                  style: TextStyle(
+                      color: AppTheme.primaryColor,
+                      fontWeight: FontWeight.bold)),
               onTap: controller.logout,
             ),
           ],
@@ -103,18 +108,22 @@ class ProfileTabView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildMenuSection({required String title, required List<Widget> children}) {
+  Widget _buildMenuSection(
+      {required String title, required List<Widget> children}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 16.0, bottom: 8),
-          child: Text(title, style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.bold)),
+          child: Text(title,
+              style: TextStyle(
+                  color: Colors.grey[600], fontWeight: FontWeight.bold)),
         ),
         Card(
-           elevation: 2,
-           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-           child: Column(children: children),
+          elevation: 2,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Column(children: children),
         ),
       ],
     );

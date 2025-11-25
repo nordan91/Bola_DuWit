@@ -14,6 +14,9 @@ abstract class Routes {
   static const editProfile = _Paths.editProfile;
   static const about = _Paths.about;
   static const helpCenter = _Paths.helpCenter;
+  static const search = _Paths.search;
+  static const chatbot = _Paths.chatbot;
+  static const storeProfile = _Paths.storeProfile;
 }
 
 abstract class _Paths {
@@ -30,4 +33,7 @@ abstract class _Paths {
   static const editProfile = '/edit-profile';
   static const about = '/about';
   static const helpCenter = '/help-center';
+  static const search = '/search';
+  static const chatbot = '/chatbot';
+  static const storeProfile = '/store-profile';
 }

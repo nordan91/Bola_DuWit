@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -19,8 +21,8 @@ class LoginController extends GetxController {
   @override
   void onClose() {
     _isClosed = true;
-    emailController.dispose();
-    passwordController.dispose();
+    // emailController.dispose(); // Removed to prevent "used after disposed" error
+    // passwordController.dispose(); // Removed to prevent "used after disposed" error
     super.onClose();
   }
 
@@ -33,32 +35,38 @@ class LoginController extends GetxController {
     // Check for specific error patterns and customize the snackbar
     final lowerMessage = message.toLowerCase();
 
-    if (lowerMessage.contains('ditangguhkan') || lowerMessage.contains('suspended')) {
+    if (lowerMessage.contains('ditangguhkan') ||
+        lowerMessage.contains('suspended')) {
       title = 'Akun Ditangguhkan';
       backgroundColor = const Color(0xFFFF6B6B); // Soft red
       icon = Icons.block;
       duration = const Duration(seconds: 7);
-    } else if (lowerMessage.contains('ditolak') || lowerMessage.contains('rejected')) {
+    } else if (lowerMessage.contains('ditolak') ||
+        lowerMessage.contains('rejected')) {
       title = 'Akun Ditolak';
       backgroundColor = const Color(0xFFFF8E53); // Orange
       icon = Icons.cancel_outlined;
       duration = const Duration(seconds: 6);
-    } else if (lowerMessage.contains('belum disetujui') || lowerMessage.contains('pending')) {
+    } else if (lowerMessage.contains('belum disetujui') ||
+        lowerMessage.contains('pending')) {
       title = 'Akun Belum Disetujui';
       backgroundColor = const Color(0xFFFFB74D); // Amber
       icon = Icons.hourglass_top;
       duration = const Duration(seconds: 5);
-    } else if (lowerMessage.contains('password') || lowerMessage.contains('kata sandi')) {
+    } else if (lowerMessage.contains('password') ||
+        lowerMessage.contains('kata sandi')) {
       title = 'Kredensial Salah';
       backgroundColor = const Color(0xFF9575CD); // Purple
       icon = Icons.lock_outline;
       duration = const Duration(seconds: 4);
-    } else if (lowerMessage.contains('tidak ditemukan') || lowerMessage.contains('not found')) {
+    } else if (lowerMessage.contains('tidak ditemukan') ||
+        lowerMessage.contains('not found')) {
       title = 'Akun Tidak Ditemukan';
       backgroundColor = const Color(0xFF90A4AE); // Blue Grey
       icon = Icons.person_off;
       duration = const Duration(seconds: 4);
-    } else if (lowerMessage.contains('email') && lowerMessage.contains('sudah')) {
+    } else if (lowerMessage.contains('email') &&
+        lowerMessage.contains('sudah')) {
       title = 'Email Sudah Terdaftar';
       backgroundColor = const Color(0xFF4DB6AC); // Teal
       icon = Icons.email_outlined;
@@ -68,7 +76,7 @@ class LoginController extends GetxController {
     Get.snackbar(
       title,
       message,
-      backgroundColor: backgroundColor.withOpacity(0.95),
+      backgroundColor: backgroundColor.withValues(alpha: 0.95),
       colorText: Colors.white,
       icon: Icon(icon, color: Colors.white, size: 28),
       shouldIconPulse: false,
@@ -79,7 +87,7 @@ class LoginController extends GetxController {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       boxShadows: [
         BoxShadow(
-          color: backgroundColor.withOpacity(0.3),
+          color: backgroundColor.withValues(alpha: 0.3),
           blurRadius: 8,
           offset: const Offset(0, 4),
         ),
@@ -88,30 +96,64 @@ class LoginController extends GetxController {
   }
 
   void login() async {
+    if (kDebugMode) {
+      print("LOGIN: Button pressed");
+    }
     if (formKey.currentState!.validate()) {
+      if (kDebugMode) {
+        print("LOGIN: Form validated");
+      }
       isLoading.value = true;
+      Timer? timer = Timer(const Duration(seconds: 12), () {
+        if (!_isClosed) {
+          isLoading.value = false;
+          Get.snackbar('Timeout', 'Login timeout, please try again.');
+        }
+      });
       try {
+        if (kDebugMode) {
+          print("LOGIN: Calling API...");
+        }
         final response = await apiProvider.login(
           emailController.text,
           passwordController.text,
         );
-
-        if (_isClosed) return; // Prevent UI updates if controller is disposed
+        timer.cancel();
+        if (kDebugMode) {
+          print(
+              "LOGIN: API returned. Status: ${response.statusCode}, Body: ${response.body}");
+        }
 
         if (response.isOk && response.body['success']) {
+          if (kDebugMode) {
+            print("LOGIN: Success, navigating to Home");
+          }
           final data = response.body['data'];
           box.write('token', data['token']);
           box.write('user', data['user']);
           Get.offAllNamed(Routes.home);
         } else {
-          _showErrorSnackbar(response.body['message'] ?? response.statusText ?? 'Terjadi kesalahan');
+          if (kDebugMode) {
+            print("LOGIN: Failure, showing snackbar");
+          }
+          if (!_isClosed) {
+            isLoading.value = false;
+            _showErrorSnackbar(response.body['message'] ??
+                response.statusText ??
+                'Terjadi kesalahan');
+          }
         }
       } catch (e) {
+        timer.cancel();
+        if (kDebugMode) {
+          print("LOGIN: Exception caught: $e");
+        }
+        isLoading.value = false;
         if (!_isClosed) {
           Get.snackbar(
             'Error',
             'Terjadi kesalahan saat memproses: $e',
-            backgroundColor: Colors.red.withOpacity(0.95),
+            backgroundColor: Colors.red.withValues(alpha: 0.95),
             colorText: Colors.white,
             icon: const Icon(Icons.bug_report, color: Colors.white, size: 28),
             margin: const EdgeInsets.all(16),
@@ -121,7 +163,7 @@ class LoginController extends GetxController {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             boxShadows: [
               BoxShadow(
-                color: Colors.red.withOpacity(0.3),
+                color: Colors.red.withValues(alpha: 0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -129,9 +171,20 @@ class LoginController extends GetxController {
           );
         }
       } finally {
+        timer.cancel();
+        if (kDebugMode) {
+          print("LOGIN: Finally block. _isClosed: $_isClosed");
+        }
         if (!_isClosed) {
           isLoading.value = false;
+          if (kDebugMode) {
+            print("LOGIN: isLoading set to false");
+          }
         }
+      }
+    } else {
+      if (kDebugMode) {
+        print("LOGIN: Form validation failed");
       }
     }
   }

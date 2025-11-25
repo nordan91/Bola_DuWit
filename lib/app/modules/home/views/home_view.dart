@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/home_controller.dart';
 
 class HomeView extends GetView<HomeController> {
-  const HomeView({Key? key}) : super(key: key);
+  const HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +15,8 @@ class HomeView extends GetView<HomeController> {
         if (controller.userRole.value == 'umkm') {
           // Jangan tampilkan AppBar untuk UMKM users
           appBar = null;
-        } else { // Guest
+        } else {
+          // Guest
           // Jangan tampilkan AppBar di tab Profil Guest
           if (controller.selectedPageIndex.value != 3) {
             appBar = _buildGuestAppBar();
@@ -24,9 +25,13 @@ class HomeView extends GetView<HomeController> {
 
         return Scaffold(
           appBar: appBar,
-          body: IndexedStack(
-            index: controller.selectedPageIndex.value,
-            children: controller.pages,
+          body: Padding(
+            padding:
+                EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+            child: IndexedStack(
+              index: controller.selectedPageIndex.value,
+              children: controller.pages,
+            ),
           ),
           bottomNavigationBar: BottomNavigationBar(
             currentIndex: controller.selectedPageIndex.value,
@@ -44,28 +49,49 @@ class HomeView extends GetView<HomeController> {
 
   AppBar _buildGuestAppBar() {
     return AppBar(
-      backgroundColor: AppTheme.primaryColor,
+      backgroundColor: Colors.white,
       elevation: 1,
-      title: TextField(
-        decoration: InputDecoration(
-          hintText: 'Cari produk di Bola DuWit...',
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppTheme.primaryColor),
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
-          fillColor: Colors.white,
-          filled: true,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide.none,
+      titleSpacing: 0,
+      title: Padding(
+        padding: const EdgeInsets.only(left: 16.0),
+        child: GestureDetector(
+          onTap: () {
+            Get.toNamed('/search');
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: Colors.grey[300]!),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.search, color: Colors.grey[600], size: 20),
+                const SizedBox(width: 8),
+                Text(
+                  'Cari produk di Bola DuWit...',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                ),
+              ],
+            ),
           ),
         ),
       ),
       actions: [
-        IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_outlined, color: Colors.white)),
-        IconButton(onPressed: () {}, icon: const Icon(Icons.chat_bubble_outline, color: Colors.white)),
+        IconButton(
+          onPressed: () {},
+          icon:
+              Icon(Icons.notifications_none_outlined, color: Colors.grey[700]),
+        ),
+        IconButton(
+          onPressed: () {
+            Get.toNamed('/chatbot');
+          },
+          icon: Icon(Icons.chat_bubble_outline, color: Colors.grey[700]),
+        ),
         const SizedBox(width: 8),
       ],
     );
   }
-
 }

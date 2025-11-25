@@ -6,6 +6,6 @@ class ChangePasswordBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    Get.lazyPut<ChangePasswordController>(() => ChangePasswordController());
+    Get.create<ChangePasswordController>(() => ChangePasswordController());
   }
 }

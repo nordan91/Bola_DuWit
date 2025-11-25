@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../controllers/store_detail_controller.dart';
 
 class StoreDetailView extends GetView<StoreDetailController> {
-  const StoreDetailView({Key? key}) : super(key: key);
+  const StoreDetailView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +50,8 @@ class StoreDetailView extends GetView<StoreDetailController> {
         controller: controller.searchController,
         decoration: InputDecoration(
           hintText: 'Cari di toko ${store.namaToko}...',
-          prefixIcon: const Icon(Icons.search, size: 20, color: AppTheme.primaryColor),
+          prefixIcon:
+              const Icon(Icons.search, size: 20, color: AppTheme.primaryColor),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
           fillColor: Colors.white,
@@ -62,7 +63,9 @@ class StoreDetailView extends GetView<StoreDetailController> {
         ),
       ),
       actions: [
-        IconButton(onPressed: () {}, icon: const Icon(Icons.share_outlined, color: Colors.white)),
+        IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.share_outlined, color: Colors.white)),
       ],
       flexibleSpace: FlexibleSpaceBar(
         background: Padding(
@@ -86,8 +89,12 @@ class StoreDetailView extends GetView<StoreDetailController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Mengubah warna teks menjadi putih agar kontras
-                    Text(store.namaToko, style: AppTheme.heading1.copyWith(fontSize: 18, color: Colors.white)),
-                    Text(store.alamat, style: AppTheme.bodyText.copyWith(color: Colors.white70)),
+                    Text(store.namaToko,
+                        style: AppTheme.heading1
+                            .copyWith(fontSize: 18, color: Colors.white)),
+                    Text(store.alamat,
+                        style:
+                            AppTheme.bodyText.copyWith(color: Colors.white70)),
                   ],
                 ),
               )

@@ -8,14 +8,15 @@ import 'package:intl/intl.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
-  const ProductCard({Key? key, required this.product}) : super(key: key);
+  const ProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     // Dapatkan HomeController untuk memeriksa role
     final HomeController homeController = Get.find<HomeController>();
-    
-    final currencyFormatter = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+
+    final currencyFormatter =
+        NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final price = double.tryParse(product.harga) ?? 0.0;
 
     return Card(
@@ -26,7 +27,8 @@ class ProductCard extends StatelessWidget {
         onTap: () async {
           // Jika role adalah umkm, pergi ke halaman edit
           if (homeController.userRole.value == 'umkm') {
-            final result = await Get.toNamed(Routes.editProduct, arguments: product);
+            final result =
+                await Get.toNamed(Routes.editProduct, arguments: product);
             // Jika kembali dengan result 'true', refresh daftar produk
             if (result == true) {
               homeController.fetchUmkmProducts();
@@ -62,13 +64,15 @@ class ProductCard extends StatelessWidget {
                                   child: SizedBox(
                                     width: 20,
                                     height: 20,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2),
                                   ),
                                 ),
                               );
                             },
                             errorBuilder: (context, error, stackTrace) {
-                              debugPrint('Image load error for ${product.urlFoto}: $error');
+                              debugPrint(
+                                  'Image load error for ${product.urlFoto}: $error');
                               return Container(
                                 color: Colors.grey[200],
                                 child: const Center(

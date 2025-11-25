@@ -46,15 +46,21 @@ class ProductDetailView extends GetView<ProductDetailController> {
         onPressed: () => Get.back(),
       ),
       actions: [
-        IconButton(onPressed: () {}, icon: const _AppBarIcon(icon: Icons.share_outlined)),
-        IconButton(onPressed: () {}, icon: const _AppBarIcon(icon: Icons.shopping_cart_outlined)),
-        IconButton(onPressed: () {}, icon: const _AppBarIcon(icon: Icons.more_vert)),
+        IconButton(
+            onPressed: () {},
+            icon: const _AppBarIcon(icon: Icons.share_outlined)),
+        IconButton(
+            onPressed: () {},
+            icon: const _AppBarIcon(icon: Icons.shopping_cart_outlined)),
+        IconButton(
+            onPressed: () {}, icon: const _AppBarIcon(icon: Icons.more_vert)),
       ],
       flexibleSpace: FlexibleSpaceBar(
         background: product.urlFoto != null
             ? Builder(
                 builder: (context) {
-                  debugPrint('Loading product detail image: ${product.urlFoto}');
+                  debugPrint(
+                      'Loading product detail image: ${product.urlFoto}');
                   return Image.network(
                     product.urlFoto!,
                     fit: BoxFit.cover,
@@ -75,11 +81,13 @@ class ProductDetailView extends GetView<ProductDetailController> {
                       );
                     },
                     errorBuilder: (context, error, stackTrace) {
-                      debugPrint('Product detail image load error for ${product.urlFoto}: $error');
+                      debugPrint(
+                          'Product detail image load error for ${product.urlFoto}: $error');
                       return Container(
                         color: Colors.grey[200],
                         child: const Center(
-                          child: Icon(Icons.image_not_supported, size: 80, color: Colors.grey),
+                          child: Icon(Icons.image_not_supported,
+                              size: 80, color: Colors.grey),
                         ),
                       );
                     },
@@ -89,7 +97,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
             : Container(
                 color: Colors.grey[200],
                 child: const Center(
-                  child: Icon(Icons.image_not_supported, size: 80, color: Colors.grey),
+                  child: Icon(Icons.image_not_supported,
+                      size: 80, color: Colors.grey),
                 ),
               ),
       ),
@@ -107,7 +116,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
       delegate: SliverChildListDelegate([
         Text(currencyFormatter.format(price), style: AppTheme.heading1),
         const SizedBox(height: 8),
-        Text(product.namaProduk, style: AppTheme.heading1.copyWith(fontSize: 20)),
+        Text(product.namaProduk,
+            style: AppTheme.heading1.copyWith(fontSize: 20)),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -127,7 +137,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
               backgroundColor: AppTheme.accentColor,
               child: Icon(Icons.store, color: Colors.white),
             ),
-            title: Text(store.namaToko, style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(store.namaToko,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
             subtitle: Text(store.alamat),
             trailing: const Icon(Icons.chevron_right),
             onTap: () {
@@ -142,7 +153,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
         ],
         const Divider(),
         const SizedBox(height: 16),
-        const Text('Deskripsi Produk', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        const Text('Deskripsi Produk',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
         const SizedBox(height: 8),
         Text(
           product.deskripsi ?? 'Tidak ada deskripsi untuk produk ini.',
@@ -159,9 +171,13 @@ class ProductDetailView extends GetView<ProductDetailController> {
         height: 60,
         child: Row(
           children: [
-            _buildBottomBarButton(flex: 2, icon: Icons.chat_bubble_outline, text: "Chat"),
+            _buildBottomBarButton(
+                flex: 2, icon: Icons.chat_bubble_outline, text: "Chat"),
             const VerticalDivider(width: 1),
-            _buildBottomBarButton(flex: 3, icon: Icons.add_shopping_cart, text: "Tambah Keranjang"),
+            _buildBottomBarButton(
+                flex: 3,
+                icon: Icons.add_shopping_cart,
+                text: "Tambah Keranjang"),
             Expanded(
               flex: 4,
               child: Padding(
@@ -169,7 +185,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
                 child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                     padding: EdgeInsets.zero,
                   ),
                   child: const Text('Beli Sekarang'),
@@ -182,7 +199,8 @@ class ProductDetailView extends GetView<ProductDetailController> {
     );
   }
 
-  Widget _buildBottomBarButton({required int flex, required IconData icon, required String text}) {
+  Widget _buildBottomBarButton(
+      {required int flex, required IconData icon, required String text}) {
     return Expanded(
       flex: flex,
       child: InkWell(
@@ -207,7 +225,7 @@ class ProductDetailView extends GetView<ProductDetailController> {
 
 class _AppBarIcon extends StatelessWidget {
   final IconData icon;
-  const _AppBarIcon({Key? key, required this.icon}) : super(key: key);
+  const _AppBarIcon({required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -216,7 +234,7 @@ class _AppBarIcon extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: 5,
             spreadRadius: 1,
           ),

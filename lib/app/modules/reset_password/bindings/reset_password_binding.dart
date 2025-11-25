@@ -6,6 +6,6 @@ class ResetPasswordBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    Get.lazyPut<ResetPasswordController>(() => ResetPasswordController());
+    Get.create<ResetPasswordController>(() => ResetPasswordController());
   }
 }

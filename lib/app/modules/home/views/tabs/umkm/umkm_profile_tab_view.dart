@@ -9,279 +9,121 @@ class UmkmProfileTabView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    final nameC = TextEditingController();
-    final addressC = TextEditingController();
-    final waC = TextEditingController();
-    final descC = TextEditingController();
-
-    return Obx(() {
-      if (controller.umkmProfile.value != null) {
-        final profile = controller.umkmProfile.value!;
-        nameC.text = profile.namaToko;
-        addressC.text = profile.alamat;
-        waC.text = profile.kontakWa ?? '';
-        descC.text = profile.deskripsi ?? '';
-      }
-
-      return Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppTheme.primaryColor.withOpacity(0.1),
-              Colors.white,
-            ],
-          ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+    return Scaffold(
+      backgroundColor: Colors.grey[50],
+      appBar: AppBar(
+        title: const Text('Profil Toko'),
+        backgroundColor: AppTheme.backgroundColor,
+        centerTitle: true,
+      ),
+      body: Obx(() {
+        final hasStore = controller.umkmProfile.value != null;
+        return ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            // Header Section
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1),
-                      shape: BoxShape.circle,
+            // --- Store Info Card (Optional, can be just user info) ---
+            Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 35,
+                      backgroundColor: AppTheme.primaryColor,
+                      child: Icon(Icons.store, size: 40, color: Colors.white),
                     ),
-                    child: Icon(
-                      Icons.store,
-                      size: 40,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    controller.umkmProfile.value == null ? "Buat Profil Toko" : "Edit Profil Toko",
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    controller.umkmProfile.value == null
-                        ? "Lengkapi informasi toko Anda untuk memulai berjualan"
-                        : "Perbarui informasi toko Anda",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            hasStore
+                                ? controller.umkmProfile.value!.namaToko
+                                : "Belum Ada Toko",
+                            style: AppTheme.heading1.copyWith(fontSize: 18),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            hasStore
+                                ? (controller.umkmProfile.value!.alamat)
+                                : "Silakan buka toko untuk mulai berjualan",
+                            style: AppTheme.bodyText
+                                .copyWith(color: Colors.grey[600]),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                          ),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
-
             const SizedBox(height: 24),
 
-            // Form Section
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Informasi Toko",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  TextField(
-                    controller: nameC,
-                    decoration: InputDecoration(
-                      labelText: 'Nama Toko',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
-                      ),
-                      prefixIcon: Icon(Icons.store, color: AppTheme.primaryColor),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: addressC,
-                    decoration: InputDecoration(
-                      labelText: 'Alamat',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
-                      ),
-                      prefixIcon: Icon(Icons.location_on, color: AppTheme.primaryColor),
-                    ),
-                    maxLines: 2,
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: waC,
-                    decoration: InputDecoration(
-                      labelText: 'Kontak WhatsApp',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
-                      ),
-                      prefixIcon: Icon(Icons.phone, color: AppTheme.primaryColor),
-                    ),
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: descC,
-                    decoration: InputDecoration(
-                      labelText: 'Deskripsi Toko',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: AppTheme.primaryColor, width: 2),
-                      ),
-                      prefixIcon: Icon(Icons.description, color: AppTheme.primaryColor),
-                    ),
-                    maxLines: 3,
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final body = {
-                          "nama_toko": nameC.text,
-                          "alamat": addressC.text,
-                          "kontak_wa": waC.text,
-                          "deskripsi": descC.text,
-                        };
-
-                        if (controller.umkmProfile.value == null) {
-                          await controller.apiProvider.createUmkmProfile(body);
-                        } else {
-                          await controller.apiProvider.updateUmkmProfile(body);
-                        }
-
-                        controller.fetchUmkmProfile();
-                        Get.snackbar(
-                          "Sukses",
-                          "Profil toko berhasil disimpan!",
-                          backgroundColor: Colors.green,
-                          colorText: Colors.white,
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 2,
-                      ),
-                      child: const Text(
-                        "Simpan Profil",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            // --- Menu Section ---
+            _buildMenuSection(
+              title: 'Menu Toko',
+              children: [
+                _buildMenuItem(
+                  icon: Icons.storefront_outlined,
+                  title: hasStore ? 'Edit Profil Toko' : 'Buka Toko',
+                  onTap: () => Get.toNamed(Routes.storeProfile),
+                ),
+                // Add other menu items here if needed
+              ],
             ),
-
             const SizedBox(height: 24),
 
-            // Account Section
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Akun",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryColor,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.logout, color: Colors.red),
-                    ),
-                    title: const Text("Keluar", style: TextStyle(color: Colors.red)),
-                    subtitle: const Text("Keluar dari akun Anda"),
-                    onTap: () => controller.logout(),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                ],
-              ),
+            // --- Logout Button ---
+            ListTile(
+              leading: const Icon(Icons.logout, color: Colors.red),
+              title: const Text('Keluar',
+                  style: TextStyle(
+                      color: Colors.red, fontWeight: FontWeight.bold)),
+              onTap: controller.logout,
             ),
-
-            const SizedBox(height: 24),
           ],
+        );
+      }),
+    );
+  }
+
+  Widget _buildMenuSection(
+      {required String title, required List<Widget> children}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 16.0, bottom: 8),
+          child: Text(title,
+              style: TextStyle(
+                  color: Colors.grey[600], fontWeight: FontWeight.bold)),
         ),
-      );
-    });
+        Card(
+          elevation: 2,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Column(children: children),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMenuItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: Colors.grey[700]),
+      title: Text(title),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
   }
 }

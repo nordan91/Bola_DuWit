@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class UmkmProductsTabView extends GetView<HomeController> {
-  const UmkmProductsTabView({Key? key}) : super(key: key);
+  const UmkmProductsTabView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +17,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppTheme.primaryColor.withOpacity(0.05),
+              AppTheme.primaryColor.withValues(alpha: 0.05),
               Colors.white,
             ],
           ),
@@ -36,7 +36,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 2),
                   ),
@@ -47,7 +47,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppTheme.primaryColor.withOpacity(0.1),
+                      color: AppTheme.primaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -71,12 +71,12 @@ class UmkmProductsTabView extends GetView<HomeController> {
                         ),
                         const SizedBox(height: 4),
                         Obx(() => Text(
-                          "${controller.umkmProducts.length} produk",
-                          style: TextStyle(
-                            color: Colors.grey[600],
-                            fontSize: 14,
-                          ),
-                        )),
+                              "${controller.umkmProducts.length} produk",
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                              ),
+                            )),
                       ],
                     ),
                   ),
@@ -90,7 +90,8 @@ class UmkmProductsTabView extends GetView<HomeController> {
                 if (controller.userStatus.value != 'active') {
                   return _buildInactiveState();
                 }
-                if (controller.isUmkmProductsLoading.value && controller.umkmProducts.isEmpty) {
+                if (controller.isUmkmProductsLoading.value &&
+                    controller.umkmProducts.isEmpty) {
                   return _buildLoadingState();
                 }
                 if (controller.umkmProducts.isEmpty) {
@@ -140,7 +141,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -186,7 +187,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -199,7 +200,8 @@ class UmkmProductsTabView extends GetView<HomeController> {
               width: 40,
               height: 40,
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
               ),
             ),
             const SizedBox(height: 16),
@@ -229,7 +231,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -278,7 +280,8 @@ class UmkmProductsTabView extends GetView<HomeController> {
       onRefresh: controller.fetchUmkmProducts,
       color: AppTheme.primaryColor,
       child: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 80), // Extra bottom padding for FAB
+        padding: const EdgeInsets.fromLTRB(
+            16, 16, 16, 80), // Extra bottom padding for FAB
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 16,
@@ -292,7 +295,7 @@ class UmkmProductsTabView extends GetView<HomeController> {
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class UmkmDashboardTabView extends GetView<HomeController> {
-  const UmkmDashboardTabView({Key? key}) : super(key: key);
+  const UmkmDashboardTabView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            AppTheme.primaryColor.withOpacity(0.08),
+            AppTheme.primaryColor.withValues(alpha: 0.08),
             Colors.white,
           ],
         ),
@@ -53,7 +53,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -66,7 +66,8 @@ class UmkmDashboardTabView extends GetView<HomeController> {
               width: 40,
               height: 40,
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
+                valueColor:
+                    AlwaysStoppedAnimation<Color>(AppTheme.primaryColor),
               ),
             ),
             const SizedBox(height: 16),
@@ -92,7 +93,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -103,7 +104,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withOpacity(0.1),
+              color: AppTheme.primaryColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -158,7 +159,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () {
-              controller.selectedPageIndex.value = 2; 
+              controller.selectedPageIndex.value = 2;
             },
             child: const Text("Buat Toko Sekarang"),
           ),
@@ -177,7 +178,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -189,10 +190,14 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isStoreOpen ? Colors.red.withOpacity(0.1) : AppTheme.accentColor.withOpacity(0.1),
+              color: isStoreOpen
+                  ? Colors.red.withValues(alpha: 0.1)
+                  : AppTheme.accentColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isStoreOpen ? Colors.red.withOpacity(0.3) : AppTheme.accentColor.withOpacity(0.3),
+                color: isStoreOpen
+                    ? Colors.red.withValues(alpha: 0.3)
+                    : AppTheme.accentColor.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
@@ -253,7 +258,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withOpacity(0.1),
+              color: AppTheme.primaryColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -284,24 +289,24 @@ class UmkmDashboardTabView extends GetView<HomeController> {
         icon = Icons.cancel_outlined;
         break;
       case 'active':
-         if (controller.umkmProfile.value?.terverifikasi == true) {
-            statusText = "Toko Anda sudah aktif dan terverifikasi.";
-            color = AppTheme.accentColor;
-            icon = Icons.verified_outlined;
-         } else {
-            statusText = "Akun aktif, namun toko belum terverifikasi.";
-            color = Colors.blue;
-            icon = Icons.info_outline;
-         }
+        if (controller.umkmProfile.value?.terverifikasi == true) {
+          statusText = "Toko Anda sudah aktif dan terverifikasi.";
+          color = AppTheme.accentColor;
+          icon = Icons.verified_outlined;
+        } else {
+          statusText = "Akun aktif, namun toko belum terverifikasi.";
+          color = Colors.blue;
+          icon = Icons.info_outline;
+        }
         break;
       default:
         statusText = "Status akun tidak diketahui.";
         color = Colors.grey;
         icon = Icons.help_outline;
     }
-    
+
     return Card(
-      color: color.withOpacity(0.1),
+      color: color.withValues(alpha: 0.1),
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(12.0),
@@ -309,7 +314,10 @@ class UmkmDashboardTabView extends GetView<HomeController> {
           children: [
             Icon(icon, color: color),
             const SizedBox(width: 12),
-            Expanded(child: Text(statusText, style: TextStyle(color: color, fontWeight: FontWeight.bold))),
+            Expanded(
+                child: Text(statusText,
+                    style:
+                        TextStyle(color: color, fontWeight: FontWeight.bold))),
           ],
         ),
       ),
@@ -324,7 +332,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -384,23 +392,22 @@ class UmkmDashboardTabView extends GetView<HomeController> {
     );
   }
 
-  Widget _buildMenuItem({
-    required IconData icon,
-    required String label,
-    required String description,
-    required Color color,
-    required VoidCallback onTap
-  }) {
+  Widget _buildMenuItem(
+      {required IconData icon,
+      required String label,
+      required String description,
+      required Color color,
+      required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+          color: color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: color.withOpacity(0.2),
+            color: color.withValues(alpha: 0.2),
             width: 1,
           ),
         ),
@@ -423,7 +430,7 @@ class UmkmDashboardTabView extends GetView<HomeController> {
               description,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: color.withOpacity(0.7),
+                color: color.withValues(alpha: 0.7),
                 fontSize: 10,
               ),
             ),

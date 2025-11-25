@@ -6,6 +6,6 @@ class EditProductBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    Get.lazyPut<EditProductController>(() => EditProductController());
+    Get.create<EditProductController>(() => EditProductController());
   }
 }

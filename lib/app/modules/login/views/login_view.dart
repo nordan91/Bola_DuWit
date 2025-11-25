@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
-  const LoginView({Key? key}) : super(key: key);
+  const LoginView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -42,24 +42,33 @@ class LoginView extends GetView<LoginController> {
                     const SizedBox(height: 20),
                     TextFormField(
                       controller: controller.emailController,
-                      decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+                      decoration: const InputDecoration(
+                          labelText: 'Email',
+                          prefixIcon: Icon(Icons.email_outlined)),
                       keyboardType: TextInputType.emailAddress,
-                      validator: (value) => !GetUtils.isEmail(value!) ? 'Format email tidak valid' : null,
+                      validator: (value) => !GetUtils.isEmail(value!)
+                          ? 'Format email tidak valid'
+                          : null,
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      controller: controller.passwordController,
-                      obscureText: controller.isPasswordHidden.value,
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(controller.isPasswordHidden.value ? Icons.visibility_off : Icons.visibility),
-                          onPressed: () => controller.isPasswordHidden.toggle(),
-                        ),
-                      ),
-                      validator: (value) => value!.isEmpty ? 'Password tidak boleh kosong' : null,
-                    ),
+                    Obx(() => TextFormField(
+                          controller: controller.passwordController,
+                          obscureText: controller.isPasswordHidden.value,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              icon: Icon(controller.isPasswordHidden.value
+                                  ? Icons.visibility_off
+                                  : Icons.visibility),
+                              onPressed: () =>
+                                  controller.isPasswordHidden.toggle(),
+                            ),
+                          ),
+                          validator: (value) => value!.isEmpty
+                              ? 'Password tidak boleh kosong'
+                              : null,
+                        )),
                     // Tombol Lupa Password
                     Align(
                       alignment: Alignment.centerRight,
@@ -82,7 +91,9 @@ class LoginView extends GetView<LoginController> {
                       children: [
                         const Text('Belum punya akun?'),
                         TextButton(
-                          onPressed: controller.isLoading.value ? null : () => Get.toNamed(Routes.register),
+                          onPressed: controller.isLoading.value
+                              ? null
+                              : () => Get.toNamed(Routes.register),
                           child: const Text('Daftar di sini'),
                         ),
                       ],

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/edit_product_controller.dart';
 
 class EditProductView extends GetView<EditProductController> {
-  const EditProductView({Key? key}) : super(key: key);
+  const EditProductView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +22,12 @@ class EditProductView extends GetView<EditProductController> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            TextFormField(controller: controller.nameC, decoration: const InputDecoration(labelText: 'Nama Produk'), validator: (v) => v!.isEmpty ? 'Tidak boleh kosong' : null),
+            TextFormField(
+                controller: controller.nameC,
+                decoration: const InputDecoration(labelText: 'Nama Produk'),
+                validator: (v) => v!.isEmpty ? 'Tidak boleh kosong' : null),
             const SizedBox(height: 16),
-            
+
             // --- VALIDATOR DIPERKUAT ---
             TextFormField(
               controller: controller.priceC,
@@ -51,14 +54,20 @@ class EditProductView extends GetView<EditProductController> {
             ),
             const SizedBox(height: 16),
 
-            TextFormField(controller: controller.categoryC, decoration: const InputDecoration(labelText: 'Kategori')),
+            TextFormField(
+                controller: controller.categoryC,
+                decoration: const InputDecoration(labelText: 'Kategori')),
             const SizedBox(height: 16),
-            TextFormField(controller: controller.descC, decoration: const InputDecoration(labelText: 'Deskripsi'), maxLines: 4),
+            TextFormField(
+                controller: controller.descC,
+                decoration: const InputDecoration(labelText: 'Deskripsi'),
+                maxLines: 4),
             const SizedBox(height: 32),
             Obx(() => controller.isLoading.value
                 ? const Center(child: CircularProgressIndicator())
-                : ElevatedButton(onPressed: controller.updateProduct, child: const Text("Update Produk"))
-            )
+                : ElevatedButton(
+                    onPressed: controller.updateProduct,
+                    child: const Text("Update Produk")))
           ],
         ),
       ),

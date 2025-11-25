@@ -7,7 +7,7 @@ class LoginBinding extends Bindings {
   void dependencies() {
     // Daftarkan ApiProvider terlebih dahulu
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    
+
     // Kemudian daftarkan LoginController yang bergantung padanya
     Get.lazyPut<LoginController>(
       () => LoginController(),

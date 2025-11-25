@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../controllers/edit_profile_controller.dart';
 
 class EditProfileView extends GetView<EditProfileController> {
-  const EditProfileView({Key? key}) : super(key: key);
+  const EditProfileView({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -11,7 +11,9 @@ class EditProfileView extends GetView<EditProfileController> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          TextField(controller: controller.nameC, decoration: const InputDecoration(labelText: 'Nama')),
+          TextField(
+              controller: controller.nameC,
+              decoration: const InputDecoration(labelText: 'Nama')),
           const SizedBox(height: 16),
           TextField(
             controller: controller.emailC,
@@ -20,11 +22,15 @@ class EditProfileView extends GetView<EditProfileController> {
             enabled: false,
           ),
           const SizedBox(height: 16),
-          TextField(controller: controller.phoneC, decoration: const InputDecoration(labelText: 'Nomor HP')),
+          TextField(
+              controller: controller.phoneC,
+              decoration: const InputDecoration(labelText: 'Nomor HP')),
           const SizedBox(height: 32),
           Obx(() => controller.isLoading.value
               ? const Center(child: CircularProgressIndicator())
-              : ElevatedButton(onPressed: controller.updateUserProfile, child: const Text("Simpan Perubahan"))),
+              : ElevatedButton(
+                  onPressed: controller.updateUserProfile,
+                  child: const Text("Simpan Perubahan"))),
         ],
       ),
     );

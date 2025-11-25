@@ -6,6 +6,6 @@ class AddProductBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    Get.lazyPut<AddProductController>(() => AddProductController());
+    Get.create<AddProductController>(() => AddProductController());
   }
 }

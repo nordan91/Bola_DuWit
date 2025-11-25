@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class HomeTabView extends GetView<HomeController> {
-  const HomeTabView({Key? key}) : super(key: key);
+  const HomeTabView({super.key});
 
   @override
   Widget build(BuildContext context) {

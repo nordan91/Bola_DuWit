@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../controllers/register_controller.dart';
 
 class RegisterView extends GetView<RegisterController> {
-  const RegisterView({Key? key}) : super(key: key);
+  const RegisterView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -38,15 +38,19 @@ class RegisterView extends GetView<RegisterController> {
             // --- Form Fields ---
             TextFormField(
               controller: controller.nameController,
-              decoration: const InputDecoration(labelText: 'Nama Lengkap', prefixIcon: Icon(Icons.person_outline)),
+              decoration: const InputDecoration(
+                  labelText: 'Nama Lengkap',
+                  prefixIcon: Icon(Icons.person_outline)),
               validator: (v) => v!.isEmpty ? 'Nama tidak boleh kosong' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: controller.emailController,
-              decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+              decoration: const InputDecoration(
+                  labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
               keyboardType: TextInputType.emailAddress,
-              validator: (v) => !GetUtils.isEmail(v!) ? 'Format email tidak valid' : null,
+              validator: (v) =>
+                  !GetUtils.isEmail(v!) ? 'Format email tidak valid' : null,
             ),
             const SizedBox(height: 16),
             Obx(() => TextFormField(
@@ -56,22 +60,28 @@ class RegisterView extends GetView<RegisterController> {
                     labelText: 'Password',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
-                      icon: Icon(controller.isPasswordHidden.value ? Icons.visibility_off : Icons.visibility),
+                      icon: Icon(controller.isPasswordHidden.value
+                          ? Icons.visibility_off
+                          : Icons.visibility),
                       onPressed: () => controller.isPasswordHidden.toggle(),
                     ),
                   ),
-                  validator: (v) => v!.length < 8 ? 'Password minimal 8 karakter' : null,
+                  validator: (v) =>
+                      v!.length < 8 ? 'Password minimal 8 karakter' : null,
                 )),
             const SizedBox(height: 16),
             TextFormField(
               controller: controller.phoneController,
-              decoration: const InputDecoration(labelText: 'Nomor HP (Opsional)', prefixIcon: Icon(Icons.phone_outlined)),
+              decoration: const InputDecoration(
+                  labelText: 'Nomor HP (Opsional)',
+                  prefixIcon: Icon(Icons.phone_outlined)),
               keyboardType: TextInputType.phone,
             ),
             const SizedBox(height: 32),
 
             // --- Role Selector ---
-            const Text('Daftar sebagai:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+            const Text('Daftar sebagai:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 12),
             _buildRoleSelector(),
             const SizedBox(height: 32),
@@ -144,7 +154,9 @@ class _RoleCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 24),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryColor.withOpacity(0.1) : Colors.grey[100],
+          color: isSelected
+              ? AppTheme.primaryColor.withValues(alpha: 0.1)
+              : Colors.grey[100],
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? AppTheme.primaryColor : Colors.grey[300]!,
@@ -153,7 +165,9 @@ class _RoleCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 40, color: isSelected ? AppTheme.primaryColor : Colors.grey[700]),
+            Icon(icon,
+                size: 40,
+                color: isSelected ? AppTheme.primaryColor : Colors.grey[700]),
             const SizedBox(height: 8),
             Text(
               label,

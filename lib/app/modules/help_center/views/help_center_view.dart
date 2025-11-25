@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class HelpCenterView extends StatelessWidget {
-  const HelpCenterView({Key? key}) : super(key: key);
+  const HelpCenterView({super.key});
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,7 +16,8 @@ class HelpCenterView extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text("Anda dapat mencari produk melalui halaman utama atau menggunakan fitur pencarian. Klik produk untuk melihat detailnya, lalu tambahkan ke keranjang atau langsung beli."),
+                child: Text(
+                    "Anda dapat mencari produk melalui halaman utama atau menggunakan fitur pencarian. Klik produk untuk melihat detailnya, lalu tambahkan ke keranjang atau langsung beli."),
               ),
             ],
           ),
@@ -25,7 +26,8 @@ class HelpCenterView extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text("Daftarkan akun Anda dengan memilih peran sebagai 'Penjual (UMKM)'. Setelah mendaftar, lengkapi profil toko Anda di halaman profil dan tunggu persetujuan dari admin."),
+                child: Text(
+                    "Daftarkan akun Anda dengan memilih peran sebagai 'Penjual (UMKM)'. Setelah mendaftar, lengkapi profil toko Anda di halaman profil dan tunggu persetujuan dari admin."),
               ),
             ],
           ),
@@ -34,7 +36,8 @@ class HelpCenterView extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text("Jika Anda memerlukan bantuan lebih lanjut, silakan hubungi kami melalui email di support@boladuwit.com."),
+                child: Text(
+                    "Jika Anda memerlukan bantuan lebih lanjut, silakan hubungi kami melalui email di support@boladuwit.com."),
               ),
             ],
           ),

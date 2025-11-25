@@ -5,7 +5,7 @@ import 'package:get/get.dart';
 import '../controllers/add_product_controller.dart';
 
 class AddProductView extends GetView<AddProductController> {
-  const AddProductView({Key? key}) : super(key: key);
+  const AddProductView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,10 +18,11 @@ class AddProductView extends GetView<AddProductController> {
           children: [
             _buildImagePicker(),
             const SizedBox(height: 24),
-
-            TextFormField(controller: controller.nameC, decoration: const InputDecoration(labelText: 'Nama Produk'), validator: (v) => v!.isEmpty ? 'Tidak boleh kosong' : null),
+            TextFormField(
+                controller: controller.nameC,
+                decoration: const InputDecoration(labelText: 'Nama Produk'),
+                validator: (v) => v!.isEmpty ? 'Tidak boleh kosong' : null),
             const SizedBox(height: 16),
-            
             TextFormField(
               controller: controller.priceC,
               decoration: const InputDecoration(labelText: 'Harga'),
@@ -33,7 +34,6 @@ class AddProductView extends GetView<AddProductController> {
               },
             ),
             const SizedBox(height: 16),
-
             TextFormField(
               controller: controller.stockC,
               decoration: const InputDecoration(labelText: 'Stok'),
@@ -45,15 +45,20 @@ class AddProductView extends GetView<AddProductController> {
               },
             ),
             const SizedBox(height: 16),
-
-            TextFormField(controller: controller.categoryC, decoration: const InputDecoration(labelText: 'Kategori')),
+            TextFormField(
+                controller: controller.categoryC,
+                decoration: const InputDecoration(labelText: 'Kategori')),
             const SizedBox(height: 16),
-            TextFormField(controller: controller.descC, decoration: const InputDecoration(labelText: 'Deskripsi'), maxLines: 4),
+            TextFormField(
+                controller: controller.descC,
+                decoration: const InputDecoration(labelText: 'Deskripsi'),
+                maxLines: 4),
             const SizedBox(height: 32),
             Obx(() => controller.isLoading.value
                 ? const Center(child: CircularProgressIndicator())
-                : ElevatedButton(onPressed: controller.createProduct, child: const Text("Simpan Produk"))
-            )
+                : ElevatedButton(
+                    onPressed: controller.createProduct,
+                    child: const Text("Simpan Produk")))
           ],
         ),
       ),
@@ -80,7 +85,8 @@ class AddProductView extends GetView<AddProductController> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.image, size: 50, color: Colors.grey),
+                              const Icon(Icons.image,
+                                  size: 50, color: Colors.grey),
                               const SizedBox(height: 8),
                               Text(
                                 controller.imageFile.value!.name,
@@ -99,7 +105,8 @@ class AddProductView extends GetView<AddProductController> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_a_photo_outlined, size: 50, color: Colors.grey),
+                      Icon(Icons.add_a_photo_outlined,
+                          size: 50, color: Colors.grey),
                       SizedBox(height: 8),
                       Text("Tambah Foto Produk"),
                     ],
