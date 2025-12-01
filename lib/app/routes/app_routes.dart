@@ -17,6 +17,10 @@ abstract class Routes {
   static const search = _Paths.search;
   static const chatbot = _Paths.chatbot;
   static const storeProfile = _Paths.storeProfile;
+  static const cart = _Paths.cart;
+  static const favorites = _Paths.favorites;
+  static const checkout = _Paths.checkout;
+  static const transactionDetail = _Paths.transactionDetail;
 }
 
 abstract class _Paths {
@@ -36,4 +40,8 @@ abstract class _Paths {
   static const search = '/search';
   static const chatbot = '/chatbot';
   static const storeProfile = '/store-profile';
+  static const cart = '/cart';
+  static const favorites = '/favorites';
+  static const checkout = '/checkout';
+  static const transactionDetail = '/transaction-detail';
 }

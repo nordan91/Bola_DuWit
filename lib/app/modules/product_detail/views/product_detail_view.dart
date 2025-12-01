@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controllers/product_detail_controller.dart';
+import '../../cart/controllers/cart_controller.dart';
 
 class ProductDetailView extends GetView<ProductDetailController> {
   const ProductDetailView({super.key});
@@ -49,9 +50,41 @@ class ProductDetailView extends GetView<ProductDetailController> {
         IconButton(
             onPressed: () {},
             icon: const _AppBarIcon(icon: Icons.share_outlined)),
-        IconButton(
-            onPressed: () {},
-            icon: const _AppBarIcon(icon: Icons.shopping_cart_outlined)),
+        Obx(() {
+          final cartController = Get.find<CartController>();
+          return Stack(
+            children: [
+              IconButton(
+                  onPressed: () => Get.toNamed(Routes.cart),
+                  icon: const _AppBarIcon(icon: Icons.shopping_cart_outlined)),
+              if (cartController.cartItems.isNotEmpty)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '${cartController.cartItems.length}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }),
         IconButton(
             onPressed: () {}, icon: const _AppBarIcon(icon: Icons.more_vert)),
       ],
@@ -123,7 +156,17 @@ class ProductDetailView extends GetView<ProductDetailController> {
           children: [
             Text("Stok: ${product.stok}", style: AppTheme.bodyText),
             const Spacer(),
-            const Icon(Icons.favorite_border, color: AppTheme.primaryColor),
+            Obx(() => IconButton(
+                  icon: Icon(
+                    controller.isFavorite.value
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: controller.isFavorite.value
+                        ? Colors.red
+                        : AppTheme.primaryColor,
+                  ),
+                  onPressed: () => controller.toggleWishlist(),
+                )),
             const SizedBox(width: 8),
             Text("Wishlist", style: AppTheme.bodyText)
           ],
@@ -172,12 +215,16 @@ class ProductDetailView extends GetView<ProductDetailController> {
         child: Row(
           children: [
             _buildBottomBarButton(
-                flex: 2, icon: Icons.chat_bubble_outline, text: "Chat"),
+                flex: 2,
+                icon: Icons.chat_bubble_outline,
+                text: "Chat",
+                onTap: () => controller.openWhatsApp()),
             const VerticalDivider(width: 1),
             _buildBottomBarButton(
                 flex: 3,
                 icon: Icons.add_shopping_cart,
-                text: "Tambah Keranjang"),
+                text: "Tambah Keranjang",
+                onTap: () => controller.addToCart()),
             Expanded(
               flex: 4,
               child: Padding(
@@ -200,11 +247,14 @@ class ProductDetailView extends GetView<ProductDetailController> {
   }
 
   Widget _buildBottomBarButton(
-      {required int flex, required IconData icon, required String text}) {
+      {required int flex,
+      required IconData icon,
+      required String text,
+      VoidCallback? onTap}) {
     return Expanded(
       flex: flex,
       child: InkWell(
-        onTap: () {},
+        onTap: onTap ?? () {},
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

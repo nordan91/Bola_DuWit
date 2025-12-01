@@ -54,11 +54,20 @@ All protected endpoints require Bearer token authentication using Laravel Sanctu
 | updated_at | TIMESTAMP | Update timestamp | Nullable |
 | umkm_id | UUID | Foreign key to umkm_profiles | Foreign key, Cascade delete |
 
+### Carts Table
+| Field | Type | Description | Constraints |
+|-------|------|-------------|-------------|
+| id | UUID | Primary key | Primary, UUID |
+| user_id | UUID | Foreign key to users | Foreign key, Cascade delete |
+| produk_id | UUID | Foreign key to produk | Foreign key, Cascade delete |
+| quantity | INTEGER | Product quantity in cart | Default: 1, Min: 1 |
+| created_at | TIMESTAMP | Creation timestamp | Auto |
+| updated_at | TIMESTAMP | Update timestamp | Auto |
+
 ### Transaksi Table
 | Field | Type | Description | Constraints |
 |-------|------|-------------|-------------|
 | id | UUID | Primary key | Primary, UUID |
-| jumlah | INTEGER | Quantity | Default: 1, Min: 1 |
 | total_harga | DECIMAL(12,2) | Total price | Required |
 | metode_pembayaran | ENUM | Payment method | Required (COD, Midtrans) |
 | status_transaksi | ENUM | Transaction status | Required (menunggu, diproses, dikirim, selesai, dibatalkan) |
@@ -66,7 +75,19 @@ All protected endpoints require Bearer token authentication using Laravel Sanctu
 | tanggal_transaksi | TIMESTAMP | Transaction date | Auto |
 | tanggal_diperbarui | TIMESTAMP | Last update date | Nullable |
 | user_id | UUID | Foreign key to users | Foreign key, Cascade delete |
+| snap_token | VARCHAR(255) | Midtrans payment token | Nullable |
+
+### Transaksi Details Table
+| Field | Type | Description | Constraints |
+|-------|------|-------------|-------------|
+| id | UUID | Primary key | Primary, UUID |
+| transaksi_id | UUID | Foreign key to transaksi | Foreign key, Cascade delete |
 | produk_id | UUID | Foreign key to produk | Foreign key, Cascade delete |
+| jumlah | INTEGER | Product quantity | Required, Min: 1 |
+| harga_satuan | DECIMAL(12,2) | Unit price at time of purchase | Required |
+| subtotal | DECIMAL(12,2) | Line item total (jumlah × harga_satuan) | Required |
+| created_at | TIMESTAMP | Creation timestamp | Auto |
+| updated_at | TIMESTAMP | Update timestamp | Auto |
 
 ## API Endpoints
 
@@ -208,199 +229,6 @@ All protected endpoints require Bearer token authentication using Laravel Sanctu
 - **Response**: Updated user profile data
 - **Notes**: Email cannot be changed. Only name and phone number can be updated.
 
-#### Flutter Example for User Profile Management
-```dart
-class UserProfileService {
-  final String baseUrl = 'https://bola-duwit.my.id/api';
-
-  Future<Map<String, dynamic>> getUserProfile(String token) async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/user/profile'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Accept': 'application/json',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception('Failed to load profile');
-    }
-  }
-
-  Future<Map<String, dynamic>> updateUserProfile({
-    required String token,
-    String? nama,
-    String? nomorHp,
-    String? currentPassword,
-    String? newPassword,
-    String? newPasswordConfirmation,
-  }) async {
-    final Map<String, dynamic> data = {};
-
-    if (nama != null) data['nama'] = nama;
-    if (nomorHp != null) data['nomor_hp'] = nomorHp;
-    if (currentPassword != null) data['current_password'] = currentPassword;
-    if (newPassword != null) data['new_password'] = newPassword;
-    if (newPasswordConfirmation != null) {
-      data['new_password_confirmation'] = newPasswordConfirmation;
-    }
-
-    final response = await http.put(
-      Uri.parse('$baseUrl/user/profile'),
-      headers: {
-        'Authorization': 'Bearer $token',
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: json.encode(data),
-    );
-
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      final error = json.decode(response.body);
-      throw Exception(error['message'] ?? 'Failed to update profile');
-    }
-  }
-}
-
-// Usage in Flutter Widget
-class ProfileScreen extends StatefulWidget {
-  @override
-  _ProfileScreenState createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends State<ProfileScreen> {
-  final UserProfileService _profileService = UserProfileService();
-  final TextEditingController _namaController = TextEditingController();
-  final TextEditingController _nomorHpController = TextEditingController();
-  final TextEditingController _currentPasswordController = TextEditingController();
-  final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
-
-  Map<String, dynamic>? _userProfile;
-  bool _isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadProfile();
-  }
-
-  Future<void> _loadProfile() async {
-    setState(() => _isLoading = true);
-    try {
-      final token = await AuthService.getToken();
-      final profile = await _profileService.getUserProfile(token);
-
-      setState(() {
-        _userProfile = profile['data'];
-        _namaController.text = _userProfile?['nama'] ?? '';
-        _nomorHpController.text = _userProfile?['nomor_hp'] ?? '';
-      });
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load profile: $e')),
-      );
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  }
-
-  Future<void> _updateProfile() async {
-    if (_newPasswordController.text.isNotEmpty &&
-        _newPasswordController.text != _confirmPasswordController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('New passwords do not match')),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-    try {
-      final token = await AuthService.getToken();
-      await _profileService.updateUserProfile(
-        token: token,
-        nama: _namaController.text,
-        nomorHp: _nomorHpController.text,
-        currentPassword: _currentPasswordController.text.isNotEmpty
-            ? _currentPasswordController.text
-            : null,
-        newPassword: _newPasswordController.text.isNotEmpty
-            ? _newPasswordController.text
-            : null,
-        newPasswordConfirmation: _confirmPasswordController.text.isNotEmpty
-            ? _confirmPasswordController.text
-            : null,
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully')),
-      );
-
-      // Clear password fields
-      _currentPasswordController.clear();
-      _newPasswordController.clear();
-      _confirmPasswordController.clear();
-
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update profile: $e')),
-      );
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _namaController,
-                    decoration: const InputDecoration(labelText: 'Name'),
-                  ),
-                  TextField(
-                    controller: _nomorHpController,
-                    decoration: const InputDecoration(labelText: 'Phone Number'),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text('Change Password (Optional)'),
-                  TextField(
-                    controller: _currentPasswordController,
-                    decoration: const InputDecoration(labelText: 'Current Password'),
-                    obscureText: true,
-                  ),
-                  TextField(
-                    controller: _newPasswordController,
-                    decoration: const InputDecoration(labelText: 'New Password'),
-                    obscureText: true,
-                  ),
-                  TextField(
-                    controller: _confirmPasswordController,
-                    decoration: const InputDecoration(labelText: 'Confirm New Password'),
-                    obscureText: true,
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: _updateProfile,
-                    child: const Text('Update Profile'),
-                  ),
-                ],
-              ),
-            ),
-    );
-  }
-}
-```
 
 ### Guest User Endpoints
 
@@ -410,21 +238,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
 - **Auth**: Bearer token (guest role)
 - **Response**: List of user's transactions
 
-#### Create Transaction
+#### Create Transaction (Checkout)
 **POST** `https://bola-duwit.my.id/api/transaksi`
-- **Description**: Create a new transaction
+- **Description**: Create a new transaction from cart items (checkout process)
 - **Auth**: Bearer token (guest role)
 - **Middleware**: store_status (checks if store is open)
+- **Process**: Converts all items in user's cart into transaction details
+- **Requirements**: User must have items in cart
 - **Request Body**:
   ```json
   {
-    "produk_id": "uuid (required, exists in produk)",
-    "jumlah": "integer (required, min:1)",
     "alamat_pengiriman": "string (required, max:255)",
     "metode_pembayaran": "string (required, enum: COD,Midtrans)"
   }
   ```
-- **Response**: Created transaction data
+- **Automatic Actions**:
+  - Creates transaction with all cart items as transaction details
+  - Calculates total price from cart items
+  - Generates Midtrans snap token if payment method is Midtrans
+  - Clears user's cart after successful transaction creation
+- **Response**: Created transaction data with details
+- **Response Format**:
+  ```json
+  {
+    "success": true,
+    "message": "Transaksi berhasil dibuat",
+    "data": {
+      "id": "uuid",
+      "user_id": "uuid",
+      "alamat_pengiriman": "Jl. Sudirman No. 123",
+      "metode_pembayaran": "COD",
+      "status_transaksi": "menunggu",
+      "total_harga": 75000,
+      "snap_token": "string (only if Midtrans payment)",
+      "tanggal_transaksi": "2025-11-30T14:30:00.000000Z",
+      "details": [
+        {
+          "id": "uuid",
+          "transaksi_id": "uuid",
+          "produk_id": "uuid",
+          "jumlah": 2,
+          "harga_satuan": 25000,
+          "subtotal": 50000,
+          "produk": {
+            "nama_produk": "Kerajinan Bambu",
+            "harga": 25000
+          }
+        }
+      ]
+    }
+  }
+  ```
 
 #### Get Transaction Detail
 **GET** `https://bola-duwit.my.id/api/transaksi/{id}`
@@ -432,6 +296,129 @@ class _ProfileScreenState extends State<ProfileScreen> {
 - **Auth**: Bearer token (guest role)
 - **Parameters**: id (UUID)
 - **Response**: Transaction details
+
+#### Get WhatsApp Contact Links
+**GET** `https://bola-duwit.my.id/api/transaksi/{id}/whatsapp`
+- **Description**: Get WhatsApp contact links for UMKM sellers to discuss order delivery
+- **Auth**: Bearer token (guest role)
+- **Parameters**: id (UUID of transaction)
+- **Response**: Array of WhatsApp links grouped by UMKM
+- **Response Format**:
+  ```json
+  {
+    "success": true,
+    "data": [
+      {
+        "umkm_id": "uuid",
+        "nama_toko": "Toko Bambu Lestari",
+        "whatsapp_url": "https://wa.me/6281234567890?text=Halo%20Toko%20Bambu%20Lestari%2C%20saya%20ingin%20mendiskusikan%20pengiriman%20untuk%20pesanan%20via%20Bola%20Duwit.%0AID%20Transaksi%3A%20uuid-here%0A%0ADetail%20Pesanan%3A%0A-%20Kerajinan%20Bambu%20(2x)%0A%0ATotal%20Belanja%20di%20Toko%20Ini%3A%20Rp%2050.000%0AAlamat%20Pengiriman%3A%20Jl.%20Sudirman%20No.%20123"
+      }
+    ]
+  }
+  ```
+- **Purpose**: Allows customers to contact UMKM sellers directly via WhatsApp to coordinate delivery
+
+#### Get Cart Items
+**GET** `https://bola-duwit.my.id/api/cart`
+- **Description**: Get all items in user's shopping cart
+- **Auth**: Bearer token (guest role)
+- **Response**: List of cart items with product details and total price
+- **Response Format**:
+  ```json
+  {
+    "status": "success",
+    "data": {
+      "items": [
+        {
+          "id": "uuid",
+          "user_id": "uuid",
+          "produk_id": "uuid",
+          "quantity": 2,
+          "created_at": "timestamp",
+          "updated_at": "timestamp",
+          "produk": {
+            "id": "uuid",
+            "nama_produk": "Kerajinan Bambu",
+            "harga": 25000,
+            // ... other product fields
+          }
+        }
+      ],
+      "total": 50000
+    }
+  }
+  ```
+
+#### Add to Cart
+**POST** `https://bola-duwit.my.id/api/cart`
+- **Description**: Add a product to the shopping cart
+- **Auth**: Bearer token (guest role)
+- **Request Body**:
+  ```json
+  {
+    "produk_id": "uuid (required, exists in produk table)",
+    "quantity": "integer (required, min:1)"
+  }
+  ```
+- **Behavior**: If product already exists in cart, quantity will be added to existing item
+- **Response**: Cart item data
+- **Response Format**:
+  ```json
+  {
+    "status": "success",
+    "message": "Produk berhasil ditambahkan ke keranjang",
+    "data": {
+      "id": "uuid",
+      "user_id": "uuid",
+      "produk_id": "uuid",
+      "quantity": 3,
+      "created_at": "timestamp",
+      "updated_at": "timestamp"
+    }
+  }
+  ```
+
+#### Update Cart Item
+**PATCH** `https://bola-duwit.my.id/api/cart/{id}`
+- **Description**: Update quantity of a specific cart item
+- **Auth**: Bearer token (guest role)
+- **Parameters**: id (UUID of cart item)
+- **Request Body**:
+  ```json
+  {
+    "quantity": "integer (required, min:1)"
+  }
+  ```
+- **Response**: Updated cart item data
+- **Response Format**:
+  ```json
+  {
+    "status": "success",
+    "message": "Keranjang berhasil diperbarui",
+    "data": {
+      "id": "uuid",
+      "user_id": "uuid",
+      "produk_id": "uuid",
+      "quantity": 5,
+      "created_at": "timestamp",
+      "updated_at": "timestamp"
+    }
+  }
+  ```
+
+#### Remove from Cart
+**DELETE** `https://bola-duwit.my.id/api/cart/{id}`
+- **Description**: Remove a specific item from the shopping cart
+- **Auth**: Bearer token (guest role)
+- **Parameters**: id (UUID of cart item)
+- **Response**: Success message
+- **Response Format**:
+  ```json
+  {
+    "status": "success",
+    "message": "Produk dihapus dari keranjang"
+  }
+  ```
 
 ### UMKM User Endpoints
 
@@ -557,10 +544,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
 - **Response**: List of all users
 
 #### Get All UMKM Profiles
-**GET** ` `
+**GET** `https://bola-duwit.my.id/api/admin/umkm-profiles`
 - **Description**: Get all UMKM profiles
 - **Auth**: Bearer token (admin role)
 - **Response**: List of all UMKM profiles with user data
+
+#### Get Approved UMKM Users
+**GET** `https://bola-duwit.my.id/api/admin/approved-umkm`
+- **Description**: Get all approved/active UMKM users with their profiles and status information
+- **Auth**: Bearer token (admin role)
+- **Response**: List of approved UMKM users with additional status flags
+- **Response Format**:
+  ```json
+  {
+    "success": true,
+    "message": "Data UMKM yang sudah disetujui berhasil diambil",
+    "data": [
+      {
+        "id": "uuid",
+        "nama": "John Doe",
+        "email": "john@example.com",
+        "role": "umkm",
+        "status": "active",
+        "is_approved": true,
+        "can_add_products": true,
+        "profile_verified": false,
+        "never_suspended": true,
+        "umkm_profile": {
+          "id": "uuid",
+          "nama_toko": "Toko Bambu",
+          "alamat": "Jl. Sudirman",
+          "terverifikasi": false,
+          "status_toko": "buka"
+        }
+      }
+    ]
+  }
+  ```
 
 #### Verify UMKM Profile
 **POST** `https://bola-duwit.my.id/api/admin/verify-profile/{id}`

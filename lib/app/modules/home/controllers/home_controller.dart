@@ -2,10 +2,12 @@ import 'package:bola_duwit/app/data/models/product_model.dart';
 import 'package:bola_duwit/app/data/models/umkm_profile_model.dart';
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
 import 'package:bola_duwit/app/modules/home/views/tabs/home_tab_view.dart';
-import 'package:bola_duwit/app/modules/home/views/tabs/profile_tab_view.dart'; // Import yang hilang
+import 'package:bola_duwit/app/modules/home/views/tabs/profile_tab_view.dart';
+import 'package:bola_duwit/app/modules/home/views/tabs/transactions_tab_view.dart';
 import 'package:bola_duwit/app/modules/home/views/tabs/umkm/umkm_dashboard_tab_view.dart';
 import 'package:bola_duwit/app/modules/home/views/tabs/umkm/umkm_products_tab_view.dart';
 import 'package:bola_duwit/app/modules/home/views/tabs/umkm/umkm_profile_tab_view.dart';
+import 'package:bola_duwit/app/modules/favorites/views/favorites_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -75,14 +77,17 @@ class HomeController extends GetxController {
       // Guest
       pages = [
         const HomeTabView(),
-        const Center(child: Text('Halaman Pencarian')),
-        const Center(child: Text('Halaman Peta Interaktif')),
-        const ProfileTabView(), // Ini baris yang menyebabkan error
+        const FavoritesView(),
+        const TransactionsTabView(),
+        const ProfileTabView(),
       ];
       navbarItems = const [
-        BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: 'Home'),
-        BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Cari'),
-        BottomNavigationBarItem(icon: Icon(Icons.map_outlined), label: 'Peta'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined), label: 'Beranda'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border), label: 'Favorit'),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long_outlined), label: 'Transaksi'),
         BottomNavigationBarItem(
             icon: Icon(Icons.person_outline), label: 'Profil'),
       ];

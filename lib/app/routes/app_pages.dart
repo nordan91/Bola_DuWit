@@ -28,6 +28,14 @@ import 'package:bola_duwit/app/modules/store_detail/bindings/store_detail_bindin
 import 'package:bola_duwit/app/modules/store_detail/views/store_detail_view.dart';
 import 'package:bola_duwit/app/modules/store_profile/bindings/store_profile_binding.dart';
 import 'package:bola_duwit/app/modules/store_profile/views/store_profile_view.dart';
+import 'package:bola_duwit/app/modules/cart/bindings/cart_binding.dart';
+import 'package:bola_duwit/app/modules/cart/views/cart_view.dart';
+import 'package:bola_duwit/app/modules/favorites/bindings/favorites_binding.dart';
+import 'package:bola_duwit/app/modules/favorites/views/favorites_view.dart';
+import 'package:bola_duwit/app/modules/checkout/bindings/checkout_binding.dart';
+import 'package:bola_duwit/app/modules/checkout/views/checkout_view.dart';
+import 'package:bola_duwit/app/modules/transaction_detail/bindings/transaction_detail_binding.dart';
+import 'package:bola_duwit/app/modules/transaction_detail/views/transaction_detail_view.dart';
 
 part 'app_routes.dart';
 
@@ -93,5 +101,24 @@ class AppPages {
         name: _Paths.storeProfile,
         page: () => const StoreProfileView(),
         binding: StoreProfileBinding()),
+    GetPage(
+        name: _Paths.cart,
+        page: () => const CartView(),
+        binding: CartBinding()),
+    GetPage(
+      name: _Paths.favorites,
+      page: () => const FavoritesView(),
+      binding: FavoritesBinding(),
+    ),
+    GetPage(
+      name: _Paths.checkout,
+      page: () => const CheckoutView(),
+      binding: CheckoutBinding(),
+    ),
+    GetPage(
+      name: _Paths.transactionDetail,
+      page: () => const TransactionDetailView(),
+      binding: TransactionDetailBinding(),
+    ),
   ];
 }

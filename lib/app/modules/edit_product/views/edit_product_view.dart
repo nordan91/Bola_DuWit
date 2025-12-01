@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/edit_product_controller.dart';
@@ -22,6 +24,8 @@ class EditProductView extends GetView<EditProductController> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            _buildImagePicker(),
+            const SizedBox(height: 24),
             TextFormField(
                 controller: controller.nameC,
                 decoration: const InputDecoration(labelText: 'Nama Produk'),
@@ -71,6 +75,59 @@ class EditProductView extends GetView<EditProductController> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildImagePicker() {
+    return GestureDetector(
+      onTap: controller.pickImage,
+      child: Obx(() {
+        return Container(
+          height: 200,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey[400]!),
+          ),
+          child: controller.imageFile.value != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: kIsWeb
+                      ? Image.network(
+                          controller.imageFile.value!.path,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.file(
+                          File(controller.imageFile.value!.path),
+                          fit: BoxFit.cover,
+                        ),
+                )
+              : (controller.product.urlFoto != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.network(
+                        controller.product.urlFoto!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Center(
+                                child: Icon(Icons.broken_image,
+                                    size: 50, color: Colors.grey)),
+                      ),
+                    )
+                  : const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_a_photo_outlined,
+                              size: 50, color: Colors.grey),
+                          SizedBox(height: 8),
+                          Text("Ganti Foto Produk"),
+                        ],
+                      ),
+                    )),
+        );
+      }),
     );
   }
 }

@@ -240,6 +240,51 @@ class ApiProvider extends GetxService {
   Future<Response> updateUmkmProfile(Map<String, dynamic> body) =>
       putData('umkm/profile', body);
   Future<Response> toggleStoreStatus() => postData('umkm/toggle-store', {});
+
+  // --- CART ---
+  Future<Response> getCartItems() => getData('cart');
+  Future<Response> addToCart(String productId, int quantity) =>
+      postData('cart', {'produk_id': productId, 'quantity': quantity});
+  Future<Response> updateCartItem(String cartId, int quantity) =>
+      _patchData('cart/$cartId', {'quantity': quantity});
+  Future<Response> removeCartItem(String cartId) => deleteData('cart/$cartId');
+
+  Future<Response> createTransaction(
+      String address, String paymentMethod) async {
+    return postData('transaksi', {
+      'alamat_pengiriman': address,
+      'metode_pembayaran': paymentMethod,
+    });
+  }
+
+  Future<Response> getUserTransactions() => getData('transaksi');
+  Future<Response> getTransactionDetail(String id) => getData('transaksi/$id');
+  Future<Response> getTransactionWhatsapp(String id) =>
+      getData('transaksi/$id/whatsapp');
+
+  Future<Response> _patchData(
+      String endpoint, Map<String, dynamic> body) async {
+    try {
+      final response = await http
+          .patch(Uri.parse(_baseUrl + endpoint),
+              headers: _getHeaders(), body: json.encode(body))
+          .timeout(const Duration(seconds: 10));
+      return Response(
+          body: _safeJsonDecode(response.body),
+          statusCode: response.statusCode);
+    } on TimeoutException {
+      return Response(
+          statusCode: 408,
+          statusText: 'Server tidak merespons (timeout).',
+          body: {});
+    } on SocketException {
+      return Response(
+          statusCode: 503, statusText: 'Tidak ada koneksi internet.', body: {});
+    } catch (e) {
+      return Response(
+          statusCode: 500, statusText: 'Terjadi kesalahan: $e', body: {});
+    }
+  }
 }
 
 class Response {

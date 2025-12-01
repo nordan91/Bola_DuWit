@@ -30,15 +30,66 @@ class AddProductController extends GetxController {
   }
 
   Future<void> pickImage() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      imageFile.value = pickedFile;
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Pilih Sumber Foto",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Kamera"),
+              onTap: () {
+                Get.back();
+                _getImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text("Galeri"),
+              onTap: () {
+                Get.back();
+                _getImage(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(source: source);
+      if (pickedFile != null) {
+        imageFile.value = pickedFile;
+        print("Image picked: ${pickedFile.path}");
+      } else {
+        print("No image selected");
+      }
+    } catch (e) {
+      print("Error picking image: $e");
+      Get.snackbar("Error", "Gagal mengambil gambar: $e");
     }
   }
 
   Future<void> createProduct() async {
+    print("Create Product called");
     if (formKey.currentState!.validate()) {
+      print("Form valid");
       isLoading.value = true;
       final body = {
         "nama_produk": nameC.text,
@@ -48,32 +99,39 @@ class AddProductController extends GetxController {
         "kategori": categoryC.text,
       };
 
-      final response = await apiProvider.createProduct(body, imageFile: imageFile.value);
+      try {
+        final response =
+            await apiProvider.createProduct(body, imageFile: imageFile.value);
 
-      if (_isClosed) return; // Prevent UI updates if controller is disposed
+        if (_isClosed) return;
 
-      isLoading.value = false;
+        isLoading.value = false;
 
-      // --- DEBUGGING LINES ---
-      if (kDebugMode) {
-        print("===== RESPONSE FROM CREATE PRODUCT API =====");
-        print("Status Code: ${response.statusCode}");
-        print("Body: ${response.body}");
-        print("==========================================");
-      }
-      // --- END DEBUGGING ---
-
-      if (response.isOk && response.body['success'] == true) {
-        Get.back(result: true);
-        Get.snackbar("Sukses", "Produk berhasil ditambahkan.");
-      } else {
-        // Tampilkan pesan error dari server jika ada
-        String errorMessage = "Gagal menambahkan produk.";
-        if (response.body != null && response.body['message'] != null) {
-          errorMessage = response.body['message'];
+        if (kDebugMode) {
+          print("===== RESPONSE FROM CREATE PRODUCT API =====");
+          print("Status Code: ${response.statusCode}");
+          print("Body: ${response.body}");
+          print("==========================================");
         }
-        Get.snackbar("Gagal", errorMessage);
+
+        if (response.isOk && response.body['success'] == true) {
+          Get.back(result: true);
+          Get.snackbar("Sukses", "Produk berhasil ditambahkan.");
+        } else {
+          String errorMessage = "Gagal menambahkan produk.";
+          if (response.body != null && response.body['message'] != null) {
+            errorMessage = response.body['message'];
+          }
+          Get.snackbar("Gagal", errorMessage);
+        }
+      } catch (e) {
+        isLoading.value = false;
+        print("Error creating product: $e");
+        Get.snackbar("Error", "Terjadi kesalahan: $e");
       }
+    } else {
+      print("Form invalid");
+      Get.snackbar("Peringatan", "Mohon lengkapi semua data yang wajib diisi");
     }
   }
 }

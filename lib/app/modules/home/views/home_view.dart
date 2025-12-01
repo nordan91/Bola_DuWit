@@ -17,8 +17,8 @@ class HomeView extends GetView<HomeController> {
           appBar = null;
         } else {
           // Guest
-          // Jangan tampilkan AppBar di tab Profil Guest
-          if (controller.selectedPageIndex.value != 3) {
+          // Hanya tampilkan AppBar di tab Beranda (index 0)
+          if (controller.selectedPageIndex.value == 0) {
             appBar = _buildGuestAppBar();
           }
         }
@@ -49,8 +49,8 @@ class HomeView extends GetView<HomeController> {
 
   AppBar _buildGuestAppBar() {
     return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 1,
+      backgroundColor: AppTheme.primaryColor,
+      elevation: 0,
       titleSpacing: 0,
       title: Padding(
         padding: const EdgeInsets.only(left: 16.0),
@@ -61,9 +61,9 @@ class HomeView extends GetView<HomeController> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.grey[100],
+              color: Colors.white,
               borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.grey[300]!),
+              border: Border.all(color: Colors.transparent),
             ),
             child: Row(
               children: [
@@ -81,14 +81,14 @@ class HomeView extends GetView<HomeController> {
       actions: [
         IconButton(
           onPressed: () {},
-          icon:
-              Icon(Icons.notifications_none_outlined, color: Colors.grey[700]),
+          icon: const Icon(Icons.notifications_none_outlined,
+              color: Colors.white),
         ),
         IconButton(
           onPressed: () {
             Get.toNamed('/chatbot');
           },
-          icon: Icon(Icons.chat_bubble_outline, color: Colors.grey[700]),
+          icon: const Icon(Icons.chat_bubble_outline, color: Colors.white),
         ),
         const SizedBox(width: 8),
       ],
