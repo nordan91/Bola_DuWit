@@ -9,6 +9,10 @@ class SearchView extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     final TextEditingController searchController = TextEditingController();
+    // Sync text controller with observable if needed, but for now just init
+    if (controller.searchText.isNotEmpty) {
+      searchController.text = controller.searchText.value;
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -18,23 +22,92 @@ class SearchView extends GetView<HomeController> {
           decoration: InputDecoration(
             hintText: 'Cari produk...',
             border: InputBorder.none,
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: () {
+                searchController.clear();
+                controller.searchProducts('');
+              },
+            ),
           ),
           onChanged: (value) {
             controller.searchProducts(value);
           },
+          onSubmitted: (value) {
+            controller.addToHistory(value);
+          },
         ),
       ),
       body: Obx(() {
+        // 1. Show History if search text is empty
+        if (controller.searchText.value.isEmpty) {
+          if (controller.searchHistory.isEmpty) {
+            return const Center(
+              child: Text('Belum ada riwayat pencarian.',
+                  style: TextStyle(color: Colors.grey)),
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Terakhir Dicari',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    TextButton(
+                      onPressed: controller.clearHistory,
+                      child: const Text('Hapus Semua',
+                          style: TextStyle(color: Colors.red)),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: controller.searchHistory.length,
+                  itemBuilder: (context, index) {
+                    final historyItem = controller.searchHistory[index];
+                    return ListTile(
+                      leading: const Icon(Icons.history, color: Colors.grey),
+                      title: Text(historyItem),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.close,
+                            size: 18, color: Colors.grey),
+                        onPressed: () =>
+                            controller.removeFromHistory(historyItem),
+                      ),
+                      onTap: () {
+                        searchController.text = historyItem;
+                        controller.searchProducts(historyItem);
+                        controller.addToHistory(historyItem); // Move to top
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          );
+        }
+
+        // 2. Show Loading
         if (controller.isProductLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
 
+        // 3. Show Empty State
         if (controller.searchedProducts.isEmpty) {
           return const Center(
             child: Text('Tidak ada produk yang cocok dengan pencarian Anda.'),
           );
         }
 
+        // 4. Show Search Results
         return GridView.builder(
           padding: const EdgeInsets.all(16),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

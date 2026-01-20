@@ -1,4 +1,6 @@
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
+import 'package:bola_duwit/app/widgets/app_snackbar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -29,23 +31,39 @@ class RegisterController extends GetxController {
   void register() async {
     if (formKey.currentState!.validate()) {
       isLoading.value = true;
-      final response = await apiProvider.register(
-        nameController.text,
-        emailController.text,
-        passwordController.text,
-        selectedRole.value,
-        phone: phoneController.text.isNotEmpty ? phoneController.text : null,
-      );
 
-      if (_isClosed) return; // Prevent UI updates if controller is disposed
+      try {
+        final response = await apiProvider.register(
+          nameController.text,
+          emailController.text,
+          passwordController.text,
+          selectedRole.value,
+          phone: phoneController.text.isNotEmpty ? phoneController.text : null,
+        );
 
-      isLoading.value = false;
+        if (_isClosed) return; // Prevent UI updates if controller is disposed
 
-      if (response.isOk && response.body['success']) {
-        Get.back();
-        Get.snackbar('Sukses', 'Registrasi berhasil! Silakan masuk.', backgroundColor: Colors.green, colorText: Colors.white);
-      } else {
-        Get.snackbar('Gagal Mendaftar', response.body['message'] ?? 'Terjadi kesalahan', backgroundColor: Colors.red, colorText: Colors.white);
+        isLoading.value = false;
+
+        if (response.isOk && response.body['success']) {
+          // Show snackbar first
+          AppSnackbar.success('Registrasi berhasil! Silakan masuk.');
+          // Then navigate back
+          Navigator.of(Get.context!).pop();
+        } else {
+          AppSnackbar.error(
+            response.body['message'] ?? 'Terjadi kesalahan',
+          );
+        }
+      } catch (e) {
+        if (_isClosed) return;
+        isLoading.value = false;
+        AppSnackbar.error(
+          'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+        );
+        if (kDebugMode) {
+          print('Register error: $e');
+        }
       }
     }
   }

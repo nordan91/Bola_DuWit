@@ -151,42 +151,44 @@ class CartView extends GetView<CartController> {
                 ),
               ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Total Harga',
-                        style: TextStyle(color: Colors.grey)),
-                    Text(
-                      currencyFormatter.format(controller.totalPrice.value),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryColor,
+            child: SafeArea(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Total Harga',
+                          style: TextStyle(color: Colors.grey)),
+                      Text(
+                        currencyFormatter.format(controller.totalPrice.value),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ElevatedButton(
+                    onPressed: controller.cartItems.isEmpty
+                        ? null
+                        : () {
+                            // Navigate to checkout (transaction creation)
+                            Get.toNamed('/checkout');
+                          },
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 32, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                  ],
-                ),
-                ElevatedButton(
-                  onPressed: controller.cartItems.isEmpty
-                      ? null
-                      : () {
-                          // Navigate to checkout (transaction creation)
-                          Get.toNamed('/checkout');
-                        },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 32, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                    child: const Text('Checkout'),
                   ),
-                  child: const Text('Checkout'),
-                ),
-              ],
+                ],
+              ),
             ),
           )),
     );

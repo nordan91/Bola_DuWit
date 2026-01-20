@@ -1,5 +1,7 @@
 import 'package:bola_duwit/app/data/models/transaction_model.dart';
+import 'package:bola_duwit/app/modules/cart/controllers/cart_controller.dart';
 import 'package:bola_duwit/app/modules/home/controllers/transaction_controller.dart';
+import 'package:bola_duwit/app/routes/app_pages.dart';
 import 'package:bola_duwit/app/theme/app_theme.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -12,58 +14,187 @@ class TransactionsTabView extends GetView<TransactionController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('Pesanan Saya'),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        backgroundColor: AppTheme.primaryColor,
         elevation: 0,
+        titleSpacing: 0,
         automaticallyImplyLeading: false,
-      ),
-      body: Obx(() {
-        if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        if (controller.transactions.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+        title: Padding(
+          padding: const EdgeInsets.only(left: 16.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(25),
+              border: Border.all(color: Colors.transparent),
+            ),
+            child: Row(
               children: [
-                Icon(Icons.receipt_long_outlined,
-                    size: 64, color: Colors.grey[400]),
-                const SizedBox(height: 16),
-                Text(
-                  'Belum ada transaksi',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey[600],
+                Icon(Icons.search, color: Colors.grey[600], size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    onChanged: (value) => controller.searchQuery.value = value,
+                    decoration: InputDecoration(
+                      hintText: 'Cari transaksi',
+                      hintStyle:
+                          TextStyle(color: Colors.grey[600], fontSize: 14),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    style: const TextStyle(fontSize: 14),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Yuk, mulai belanja sekarang!',
-                  style: TextStyle(color: Colors.grey[500]),
                 ),
               ],
             ),
-          );
-        }
-
-        return RefreshIndicator(
-          onRefresh: controller.fetchTransactions,
-          child: ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: controller.transactions.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) {
-              final transaction = controller.transactions[index];
-              return _buildTransactionCard(transaction);
-            },
           ),
-        );
-      }),
+        ),
+        actions: [
+          Obx(() {
+            final cartController = Get.find<CartController>();
+            return Stack(
+              children: [
+                IconButton(
+                  onPressed: () => Get.toNamed(Routes.cart),
+                  icon: const Icon(Icons.shopping_cart_outlined,
+                      color: Colors.white),
+                ),
+                if (cartController.cartItems.isNotEmpty)
+                  Positioned(
+                    right: 8,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      child: Text(
+                        '${cartController.cartItems.length}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          }),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Filter Section
+          Container(
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Obx(() {
+                final statuses = [
+                  'Semua Status',
+                  'Menunggu',
+                  'Diproses',
+                  'Dikirim',
+                  'Selesai',
+                  'Dibatalkan'
+                ];
+                return Row(
+                  children: statuses.map((status) {
+                    final isSelected =
+                        controller.selectedStatus.value == status;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: FilterChip(
+                        label: Text(status),
+                        selected: isSelected,
+                        onSelected: (selected) {
+                          controller.selectedStatus.value = status;
+                        },
+                        backgroundColor: Colors.grey[100],
+                        selectedColor:
+                            AppTheme.primaryColor.withValues(alpha: 0.1),
+                        labelStyle: TextStyle(
+                          color: isSelected
+                              ? AppTheme.primaryColor
+                              : Colors.grey[700],
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: BorderSide(
+                            color: isSelected
+                                ? AppTheme.primaryColor
+                                : Colors.transparent,
+                          ),
+                        ),
+                        showCheckmark: false,
+                      ),
+                    );
+                  }).toList(),
+                );
+              }),
+            ),
+          ),
+
+          // Transaction List
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (controller.filteredTransactions.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.search_off_outlined,
+                          size: 64, color: Colors.grey[400]),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Tidak ada transaksi ditemukan',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: controller.fetchTransactions,
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: controller.filteredTransactions.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 16),
+                  itemBuilder: (context, index) {
+                    final transaction = controller.filteredTransactions[index];
+                    return _buildTransactionCard(transaction);
+                  },
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 
@@ -231,15 +362,92 @@ class TransactionsTabView extends GetView<TransactionController> {
                       ),
                     ],
                   ),
-                  if (transaction.statusTransaksi == 'menunggu' &&
-                      transaction.metodePembayaran == 'Midtrans' &&
-                      transaction.snapToken != null)
+                  if (transaction.statusTransaksi == 'menunggu')
+                    Row(
+                      children: [
+                        if (transaction.metodePembayaran == 'Midtrans' &&
+                            transaction.snapToken != null) ...[
+                          ElevatedButton(
+                            onPressed: () {
+                              controller.resumePayment(transaction.snapToken!);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Bayar',
+                                style: TextStyle(fontSize: 12)),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        OutlinedButton(
+                          onPressed: () {
+                            Get.dialog(
+                              AlertDialog(
+                                title: const Text('Batalkan Pesanan'),
+                                content: const Text(
+                                    'Apakah Anda yakin ingin membatalkan pesanan ini?'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(Get.context!),
+                                    child: const Text('Tidak',
+                                        style: TextStyle(
+                                            color: AppTheme.primaryColor)),
+                                  ),
+                                  ElevatedButton(
+                                    onPressed: () async {
+                                      Navigator.pop(Get.context!);
+                                      await Future.delayed(
+                                          const Duration(milliseconds: 300));
+                                      controller.updateStatus(
+                                          transaction.id!, 'dibatalkan');
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    child: const Text('Ya, Batalkan'),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.red,
+                            side: const BorderSide(color: Colors.red),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text('Batalkan',
+                              style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                    )
+                  else if (transaction.statusTransaksi == 'dikirim')
                     ElevatedButton(
                       onPressed: () {
-                        controller.resumePayment(transaction.snapToken!);
+                        Get.defaultDialog(
+                          title: 'Pesanan Selesai',
+                          middleText:
+                              'Pastikan barang sudah diterima dengan baik. Lanjutkan?',
+                          textConfirm: 'Ya, Selesai',
+                          textCancel: 'Batal',
+                          confirmTextColor: Colors.white,
+                          onConfirm: () {
+                            Get.back();
+                            controller.updateStatus(transaction.id!, 'selesai');
+                          },
+                        );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
+                        backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
@@ -247,7 +455,7 @@ class TransactionsTabView extends GetView<TransactionController> {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child:
-                          const Text('Bayar', style: TextStyle(fontSize: 12)),
+                          const Text('Selesai', style: TextStyle(fontSize: 12)),
                     ),
                 ],
               ),

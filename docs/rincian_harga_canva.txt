@@ -1,0 +1,36 @@
+Rincian Harga Kebutuhan
+
+
+Custom Domain 1 tahun : Rp 25.000
+Hosting : Rp 15.000/bulan
+
+
+─────────────────────────────────
+
+Rincian Biaya 1 Tahun:
+
+• Domain (bola-duwit.my.id)
+  Rp 25.000
+
+• Hosting (12 bulan × Rp 15.000)
+  Rp 180.000
+
+─────────────────────────────────
+
+Total : Rp 205.000
+
+─────────────────────────────────
+
+
+Tools Development (Gratis):
+• Flutter SDK
+• Laravel Framework
+• Android Studio
+• Visual Studio Code
+• Git & GitHub
+
+
+Layanan Eksternal (Gratis):
+• Midtrans Payment Gateway
+• OpenStreetMap
+• Geolocator

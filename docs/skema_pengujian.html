@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Skema Pengujian Aplikasi Bola DuWit</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.5;
+            color: #000;
+            max-width: 21cm;
+            margin: 2cm auto;
+            padding: 0 1cm;
+        }
+        h1, h2, h3 {
+            color: #000;
+        }
+        h1 {
+            text-align: center;
+            text-transform: uppercase;
+            margin-bottom: 2em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Skema Pengujian Aplikasi Bola DuWit</h1>
+
+    <h2>1. Pendahuluan</h2>
+    <p>Dokumen ini berisi rencana dan skema pengujian untuk aplikasi <strong>Bola DuWit</strong>. Tujuan dari pengujian ini adalah untuk memastikan semua fitur berjalan sesuai dengan spesifikasi dan bebas dari <em>bug</em> sebelum dirilis ke pengguna.</p>
+
+    <h2>2. Lingkungan Pengujian</h2>
+    <ul>
+        <li><strong>Perangkat</strong>: Android Smartphone / Emulator</li>
+        <li><strong>Sistem Operasi</strong>: Android 10+</li>
+        <li><strong>Koneksi Internet</strong>: Stabil (Wi-Fi / 4G)</li>
+    </ul>
+
+    <h2>3. Cakupan Pengujian</h2>
+    <p>Pengujian mencakup dua peran pengguna utama:</p>
+    <ol>
+        <li><strong>Pengguna Umum (Guest/Buyer)</strong>: Pembeli yang mencari dan membeli produk.</li>
+        <li><strong>Mitra UMKM (Seller)</strong>: Penjual yang mengelola toko dan produk.</li>
+    </ol>
+
+    <div class="page-break"></div>
+
+    <h2>4. Skenario Pengujian (Test Cases)</h2>
+
+    <h3>A. Autentikasi (Semua Pengguna)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">ID</th>
+                <th style="width: 15%;">Fitur</th>
+                <th style="width: 25%;">Skenario Pengujian</th>
+                <th style="width: 25%;">Langkah-Langkah</th>
+                <th style="width: 20%;">Hasil yang Diharapkan</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>A01</td>
+                <td>Login</td>
+                <td>Login dengan kredensial valid</td>
+                <td>1. Buka halaman Login.<br>2. Masukkan email & password valid.<br>3. Klik tombol Masuk.</td>
+                <td>Berhasil masuk ke halaman utama sesuai role.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>A02</td>
+                <td>Login</td>
+                <td>Login dengan password salah</td>
+                <td>1. Masukkan email valid.<br>2. Masukkan password salah.<br>3. Klik tombol Masuk.</td>
+                <td>Muncul pesan error "Password salah" atau sejenisnya.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>A03</td>
+                <td>Login</td>
+                <td>Login dengan email tidak terdaftar</td>
+                <td>1. Masukkan email belum terdaftar.<br>2. Klik tombol Masuk.</td>
+                <td>Muncul pesan error "User tidak ditemukan".</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>A04</td>
+                <td>Register</td>
+                <td>Registrasi akun baru</td>
+                <td>1. Buka halaman Daftar.<br>2. Isi form lengkap (Nama, Email, Password, Role).<br>3. Klik Daftar.</td>
+                <td>Akun berhasil dibuat dan diarahkan ke Login/Home.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>A05</td>
+                <td>Logout</td>
+                <td>Keluar dari aplikasi</td>
+                <td>1. Masuk ke menu Profil.<br>2. Klik tombol Keluar.</td>
+                <td>Sesi berakhir dan kembali ke halaman Login.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>A06</td>
+                <td>Forgot Password</td>
+                <td>Lupa kata sandi</td>
+                <td>1. Klik "Lupa Password".<br>2. Masukkan email.<br>3. Ikuti instruksi reset.</td>
+                <td>Email reset password terkirim.</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>B. Fitur Pembeli (Guest/Buyer)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">ID</th>
+                <th style="width: 15%;">Fitur</th>
+                <th style="width: 25%;">Skenario Pengujian</th>
+                <th style="width: 25%;">Langkah-Langkah</th>
+                <th style="width: 20%;">Hasil yang Diharapkan</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>B01</td>
+                <td>Beranda</td>
+                <td>Menampilkan produk</td>
+                <td>1. Buka tab Beranda.</td>
+                <td>Daftar produk muncul dengan gambar dan harga.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B02</td>
+                <td>Pencarian</td>
+                <td>Mencari produk</td>
+                <td>1. Klik bar pencarian di Beranda.<br>2. Ketik nama produk.<br>3. Tekan enter/cari.</td>
+                <td>Hasil pencarian relevan ditampilkan.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B03</td>
+                <td>Detail Produk</td>
+                <td>Melihat detail produk</td>
+                <td>1. Klik salah satu produk di Beranda.</td>
+                <td>Halaman detail muncul (Deskripsi, Harga, Toko).</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B04</td>
+                <td>Keranjang</td>
+                <td>Menambah ke keranjang</td>
+                <td>1. Di detail produk, klik "Tambah ke Keranjang".</td>
+                <td>Produk masuk ke keranjang, badge notifikasi bertambah.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B05</td>
+                <td>Keranjang</td>
+                <td>Hapus dari keranjang</td>
+                <td>1. Buka menu Keranjang.<br>2. Hapus satu item.</td>
+                <td>Item hilang dari list, total harga terupdate.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B06</td>
+                <td>Checkout</td>
+                <td>Melakukan pemesanan</td>
+                <td>1. Pilih item di keranjang.<br>2. Klik Checkout.<br>3. Pilih metode pembayaran.<br>4. Konfirmasi.</td>
+                <td>Pesanan berhasil dibuat, status "Pending".</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B07</td>
+                <td>Favorit</td>
+                <td>Menambah ke favorit</td>
+                <td>1. Klik ikon hati pada produk.</td>
+                <td>Produk masuk ke daftar Favorit.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B08</td>
+                <td>Peta</td>
+                <td>Melihat lokasi toko</td>
+                <td>1. Buka tab Peta.</td>
+                <td>Peta muncul dengan marker lokasi toko UMKM.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>B09</td>
+                <td>Chatbot</td>
+                <td>Menggunakan Chatbot</td>
+                <td>1. Klik ikon robot (FAB).<br>2. Kirim pesan tanya jawab.</td>
+                <td>Bot membalas dengan jawaban relevan.</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>C. Fitur Mitra UMKM (Seller)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 5%;">ID</th>
+                <th style="width: 15%;">Fitur</th>
+                <th style="width: 25%;">Skenario Pengujian</th>
+                <th style="width: 25%;">Langkah-Langkah</th>
+                <th style="width: 20%;">Hasil yang Diharapkan</th>
+                <th style="width: 10%;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>C01</td>
+                <td>Dashboard</td>
+                <td>Melihat ringkasan</td>
+                <td>1. Buka tab Toko Saya.</td>
+                <td>Tampil ringkasan penjualan/status toko.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C02</td>
+                <td>Produk</td>
+                <td>Menambah produk baru</td>
+                <td>1. Buka tab Produk.<br>2. Klik Tambah Produk.<br>3. Isi form (Nama, Harga, Stok, Foto).<br>4. Simpan.</td>
+                <td>Produk baru muncul di list produk.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C03</td>
+                <td>Produk</td>
+                <td>Mengedit produk</td>
+                <td>1. Pilih produk.<br>2. Ubah harga/stok.<br>3. Simpan.</td>
+                <td>Data produk terupdate.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C04</td>
+                <td>Produk</td>
+                <td>Menghapus produk</td>
+                <td>1. Pilih produk.<br>2. Klik Hapus.<br>3. Konfirmasi.</td>
+                <td>Produk hilang dari list.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C05</td>
+                <td>Pesanan</td>
+                <td>Menerima pesanan</td>
+                <td>1. Buka tab Pesanan.<br>2. Pilih pesanan baru.<br>3. Ubah status (Proses/Kirim).</td>
+                <td>Status pesanan berubah di sisi Pembeli juga.</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C06</td>
+                <td>Profil Toko</td>
+                <td>Mengubah status toko</td>
+                <td>1. Buka tab Profil.<br>2. Toggle "Buka/Tutup Toko".</td>
+                <td>Status toko berubah (Buka/Tutup).</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>C07</td>
+                <td>Profil Toko</td>
+                <td>Edit profil UMKM</td>
+                <td>1. Edit info toko (Nama, Alamat).<br>2. Simpan.</td>
+                <td>Info toko terupdate.</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>5. Catatan Tambahan</h2>
+    <ul>
+        <li><strong>UI/UX</strong>: Pastikan tampilan responsif dan tidak ada elemen yang bertumpuk (overflow).</li>
+        <li><strong>Performa</strong>: Pastikan loading data tidak lebih dari 3 detik pada koneksi stabil.</li>
+        <li><strong>Validasi</strong>: Pastikan semua form input memiliki validasi (tidak boleh kosong, format email benar, dll).</li>
+    </ul>
+
+</body>
+</html>

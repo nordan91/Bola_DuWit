@@ -1,7 +1,11 @@
 import 'package:bola_duwit/app/data/models/transaction_model.dart';
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
+import 'package:bola_duwit/app/widgets/app_snackbar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/material.dart';
+import 'package:bola_duwit/app/modules/checkout/views/payment_view.dart';
 
 class TransactionDetailController extends GetxController {
   final ApiProvider apiProvider = Get.find<ApiProvider>();
@@ -26,10 +30,10 @@ class TransactionDetailController extends GetxController {
       if (response.isOk && response.body['success']) {
         transaction.value = TransactionModel.fromJson(response.body['data']);
       } else {
-        Get.snackbar('Error', 'Gagal memuat detail transaksi');
+        AppSnackbar.error('Gagal memuat detail transaksi');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Terjadi kesalahan: $e');
+      AppSnackbar.error('Terjadi kesalahan: $e');
     } finally {
       isLoading.value = false;
     }
@@ -44,19 +48,40 @@ class TransactionDetailController extends GetxController {
         whatsappLinks.assignAll(data.cast<Map<String, dynamic>>());
       }
     } catch (e) {
-      print('Error fetching WA links: $e');
+      if (kDebugMode) {
+        print('Error fetching WA links: $e');
+      }
     }
   }
 
   Future<void> resumePayment() async {
     if (transaction.value?.snapToken == null) return;
-    final url = Uri.parse(
-        'https://app.sandbox.midtrans.com/snap/v2/vtweb/${transaction.value!.snapToken}');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
-    } else {
-      Get.snackbar('Error', 'Tidak dapat membuka halaman pembayaran');
+    final url =
+        'https://app.sandbox.midtrans.com/snap/v2/vtweb/${transaction.value!.snapToken}';
+    final result = await Get.to(() => PaymentView(url: url));
+
+    if (result != null && result is Map && result['success'] == true) {
+      final status = result['status'];
+      if (status == 'settlement' || status == 'capture') {
+        // Don't manually update status - the Midtrans webhook on backend
+        // already handles updating status to 'diproses' when payment succeeds.
+        AppSnackbar.success(
+            'Pembayaran berhasil! Pesanan akan segera diproses.');
+      } else if (status == 'expire') {
+        AppSnackbar.error('Pembayaran kadaluarsa. Pesanan dibatalkan.');
+      } else if (status == 'deny') {
+        AppSnackbar.error(
+            'Pembayaran ditolak. Silakan coba metode pembayaran lain.');
+      } else if (status == 'cancel') {
+        AppSnackbar.warning('Pembayaran dibatalkan.');
+      } else if (status == 'pending') {
+        AppSnackbar.info(
+            'Pembayaran dalam proses. Silakan selesaikan pembayaran.');
+      }
     }
+
+    // Always refresh to get the latest status from server (updated by webhook)
+    await fetchTransactionDetail();
   }
 
   Future<void> contactSeller(String url) async {
@@ -64,7 +89,40 @@ class TransactionDetailController extends GetxController {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      Get.snackbar('Error', 'Tidak dapat membuka WhatsApp');
+      AppSnackbar.error('Tidak dapat membuka WhatsApp');
+    }
+  }
+
+  Future<void> updateStatus(String newStatus) async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+
+    try {
+      final response = await apiProvider.updateGuestTransactionStatus(
+          transactionId.value, newStatus.toLowerCase());
+
+      if (Get.overlayContext != null) {
+        Navigator.of(Get.overlayContext!).pop();
+      }
+
+      if (response.isOk && response.body['success']) {
+        AppSnackbar.success('Status pesanan berhasil diperbarui.');
+        fetchTransactionDetail();
+      } else {
+        AppSnackbar.error(
+          response.body['message'] ?? 'Tidak dapat memperbarui status.',
+        );
+      }
+    } catch (e) {
+      if (Get.overlayContext != null) {
+        Navigator.of(Get.overlayContext!).pop();
+      }
+      if (kDebugMode) {
+        print("Error updating status: $e");
+      }
+      AppSnackbar.error('Terjadi kesalahan: $e');
     }
   }
 }

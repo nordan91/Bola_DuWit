@@ -13,7 +13,8 @@ class ProfileTabView extends GetView<HomeController> {
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: const Text('Profil Saya'),
-        backgroundColor: AppTheme.backgroundColor,
+        backgroundColor: AppTheme.primaryColor,
+        foregroundColor: Colors.white,
         centerTitle: true,
       ),
       body: Obx(
@@ -88,6 +89,12 @@ class ProfileTabView extends GetView<HomeController> {
                   icon: Icons.info_outline,
                   title: 'Tentang Aplikasi',
                   onTap: () => Get.toNamed(Routes.about),
+                ),
+                _buildMenuItem(
+                  icon: Icons.article_outlined,
+                  title: 'Syarat & Ketentuan',
+                  onTap: () =>
+                      controller.showAgreementDialog(true), // true = read only
                 ),
               ],
             ),

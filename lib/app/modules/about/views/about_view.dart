@@ -16,21 +16,9 @@ class AboutView extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           const Text(
-            'Bola DuWit',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Belanja Online Ala Duren Sawit',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-          const SizedBox(height: 24),
-          const Text(
             'Versi 1.0.0',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Color.fromARGB(255, 7, 7, 7)),
           ),
           const SizedBox(height: 32),
           const Text(

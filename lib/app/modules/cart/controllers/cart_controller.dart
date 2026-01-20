@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
+import 'package:bola_duwit/app/widgets/app_snackbar.dart';
 
 class CartController extends GetxController {
   final ApiProvider apiProvider = Get.find<ApiProvider>();
@@ -22,11 +23,10 @@ class CartController extends GetxController {
         cartItems.assignAll(response.body['data']['items']);
         totalPrice.value = (response.body['data']['total'] as num).toDouble();
       } else {
-        Get.snackbar(
-            'Error', response.body['message'] ?? 'Gagal memuat keranjang');
+        AppSnackbar.error(response.body['message'] ?? 'Gagal memuat keranjang');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Terjadi kesalahan: $e');
+      AppSnackbar.error('Terjadi kesalahan: $e');
     } finally {
       isLoading.value = false;
     }
@@ -62,12 +62,12 @@ class CartController extends GetxController {
         if (!response.isOk || response.body['status'] != 'success') {
           // Revert on failure (optional: fetchCartItems to sync with server)
           fetchCartItems();
-          Get.snackbar(
-              'Error', response.body['message'] ?? 'Gagal update keranjang');
+          AppSnackbar.error(
+              response.body['message'] ?? 'Gagal update keranjang');
         }
       } catch (e) {
         fetchCartItems();
-        Get.snackbar('Error', 'Terjadi kesalahan: $e');
+        AppSnackbar.error('Terjadi kesalahan: $e');
       }
     });
   }
@@ -77,12 +77,12 @@ class CartController extends GetxController {
       final response = await apiProvider.removeCartItem(id);
       if (response.isOk && response.body['status'] == 'success') {
         fetchCartItems(); // Refresh cart
-        Get.snackbar('Sukses', 'Produk dihapus dari keranjang');
+        AppSnackbar.success('Produk dihapus dari keranjang');
       } else {
-        Get.snackbar('Error', response.body['message'] ?? 'Gagal hapus produk');
+        AppSnackbar.error(response.body['message'] ?? 'Gagal hapus produk');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Terjadi kesalahan: $e');
+      AppSnackbar.error('Terjadi kesalahan: $e');
     }
   }
 }

@@ -7,9 +7,17 @@ class ProductDetailBinding extends Bindings {
   @override
   void dependencies() {
     Get.lazyPut<ApiProvider>(() => ApiProvider());
-    Get.lazyPut<ProductDetailController>(
-      () => ProductDetailController(),
-    );
-    Get.put(CartController());
+
+    // Delete existing controller if any to ensure fresh data
+    if (Get.isRegistered<ProductDetailController>()) {
+      Get.delete<ProductDetailController>();
+    }
+
+    // Create new controller
+    Get.put<ProductDetailController>(ProductDetailController());
+
+    if (!Get.isRegistered<CartController>()) {
+      Get.put(CartController());
+    }
   }
 }

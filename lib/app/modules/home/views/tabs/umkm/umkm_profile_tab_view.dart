@@ -13,81 +13,111 @@ class UmkmProfileTabView extends GetView<HomeController> {
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: const Text('Profil Toko'),
-        backgroundColor: AppTheme.backgroundColor,
+        backgroundColor: AppTheme.primaryColor,
+        foregroundColor: Colors.white,
         centerTitle: true,
       ),
       body: Obx(() {
         final hasStore = controller.umkmProfile.value != null;
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // --- Store Info Card (Optional, can be just user info) ---
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 35,
-                      backgroundColor: AppTheme.primaryColor,
-                      child: Icon(Icons.store, size: 40, color: Colors.white),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            hasStore
-                                ? controller.umkmProfile.value!.namaToko
-                                : "Belum Ada Toko",
-                            style: AppTheme.heading1.copyWith(fontSize: 18),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            hasStore
-                                ? (controller.umkmProfile.value!.alamat)
-                                : "Silakan buka toko untuk mulai berjualan",
-                            style: AppTheme.bodyText
-                                .copyWith(color: Colors.grey[600]),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 2,
-                          ),
-                        ],
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.fetchUmkmProfile();
+            // The navbar will automatically update because umkmProfile is reactive
+          },
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // --- Store Info Card (Optional, can be just user info) ---
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 35,
+                        backgroundColor: AppTheme.primaryColor,
+                        child: Icon(Icons.store, size: 40, color: Colors.white),
                       ),
-                    )
-                  ],
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              hasStore
+                                  ? controller.umkmProfile.value!.namaToko
+                                  : "Belum Ada Toko",
+                              style: AppTheme.heading1.copyWith(fontSize: 18),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              hasStore
+                                  ? (controller.umkmProfile.value!.alamat)
+                                  : "Silakan buka toko untuk mulai berjualan",
+                              style: AppTheme.bodyText
+                                  .copyWith(color: Colors.grey[600]),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            // --- Menu Section ---
-            _buildMenuSection(
-              title: 'Menu Toko',
-              children: [
-                _buildMenuItem(
-                  icon: Icons.storefront_outlined,
-                  title: hasStore ? 'Edit Profil Toko' : 'Buka Toko',
-                  onTap: () => Get.toNamed(Routes.storeProfile),
-                ),
-                // Add other menu items here if needed
-              ],
-            ),
-            const SizedBox(height: 24),
+              // --- Menu Section ---
+              _buildMenuSection(
+                title: 'Menu Toko',
+                children: [
+                  _buildMenuItem(
+                    icon: Icons.storefront_outlined,
+                    title: hasStore ? 'Edit Profil Toko' : 'Buka Toko',
+                    onTap: () => Get.toNamed(Routes.storeProfile),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
 
-            // --- Logout Button ---
-            ListTile(
-              leading: const Icon(Icons.logout, color: Colors.red),
-              title: const Text('Keluar',
-                  style: TextStyle(
-                      color: Colors.red, fontWeight: FontWeight.bold)),
-              onTap: controller.logout,
-            ),
-          ],
+              // --- Info & Bantuan Section ---
+              _buildMenuSection(
+                title: 'Info & Bantuan',
+                children: [
+                  _buildMenuItem(
+                    icon: Icons.help_outline,
+                    title: 'Pusat Bantuan Penjual',
+                    onTap: () => Get.toNamed(Routes.helpCenter,
+                        arguments: {'isSeller': true}),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.info_outline,
+                    title: 'Tentang Aplikasi',
+                    onTap: () => Get.toNamed(Routes.about),
+                  ),
+                  _buildMenuItem(
+                    icon: Icons.article_outlined,
+                    title: 'Syarat & Ketentuan',
+                    onTap: () => controller.showAgreementDialog(true),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // --- Logout Button ---
+              ListTile(
+                leading: const Icon(Icons.logout, color: Colors.red),
+                title: const Text('Keluar',
+                    style: TextStyle(
+                        color: Colors.red, fontWeight: FontWeight.bold)),
+                onTap: controller.logout,
+              ),
+            ],
+          ),
         );
       }),
     );

@@ -1,5 +1,6 @@
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
 import 'package:bola_duwit/app/modules/home/controllers/home_controller.dart';
+import 'package:bola_duwit/app/widgets/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -13,21 +14,11 @@ class EditProfileController extends GetxController {
   final emailC = TextEditingController();
   final phoneC = TextEditingController();
   final isLoading = false.obs;
-  var _isClosed = false;
 
   @override
   void onInit() {
     super.onInit();
     loadUserProfile();
-  }
-
-  @override
-  void onClose() {
-    _isClosed = true;
-    nameC.dispose();
-    emailC.dispose();
-    phoneC.dispose();
-    super.onClose();
   }
 
   Future<void> loadUserProfile() async {
@@ -52,26 +43,34 @@ class EditProfileController extends GetxController {
 
   Future<void> updateUserProfile() async {
     isLoading.value = true;
-    final body = {
-      "nama": nameC.text,
-      "nomor_hp": phoneC.text,
-    };
-    final response = await apiProvider.updateUserProfile(body);
 
-    if (_isClosed) return; // Prevent UI updates if controller is disposed
+    try {
+      final body = {
+        "nama": nameC.text,
+        "nomor_hp": phoneC.text,
+      };
+      final response = await apiProvider.updateUserProfile(body);
 
-    isLoading.value = false;
+      isLoading.value = false;
 
-    if (response.isOk && response.body['success']) {
-      // Update data lokal
-      final newUser = response.body['data'];
-      box.write('user', newUser);
-      homeController.loadUserData(); // Panggil fungsi di HomeController untuk refresh
+      if (response.isOk && response.body['success']) {
+        // Update data lokal
+        final newUser = response.body['data'];
+        box.write('user', newUser);
+        homeController.loadUserData(); // Refresh
 
-      Get.back();
-      Get.snackbar("Sukses", "Profil berhasil diperbarui.");
-    } else {
-      Get.snackbar("Gagal", response.body['message'] ?? "Gagal memperbarui profil.");
+        // Show snackbar first
+        AppSnackbar.success('Profil berhasil diperbarui.');
+        // Then navigate back
+        Navigator.of(Get.context!).pop();
+      } else {
+        AppSnackbar.error(
+          response.body['message'] ?? 'Gagal memperbarui profil.',
+        );
+      }
+    } catch (e) {
+      isLoading.value = false;
+      AppSnackbar.error('Terjadi kesalahan: $e');
     }
   }
 }

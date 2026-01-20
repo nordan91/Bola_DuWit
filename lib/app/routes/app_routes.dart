@@ -21,6 +21,10 @@ abstract class Routes {
   static const favorites = _Paths.favorites;
   static const checkout = _Paths.checkout;
   static const transactionDetail = _Paths.transactionDetail;
+  static const umkmOrderDetail = _Paths.umkmOrderDetail;
+  static const addresses = _Paths.addresses;
+  static const addressForm = _Paths.addressForm;
+  static const umkmChatbot = _Paths.umkmChatbot;
 }
 
 abstract class _Paths {
@@ -44,4 +48,8 @@ abstract class _Paths {
   static const favorites = '/favorites';
   static const checkout = '/checkout';
   static const transactionDetail = '/transaction-detail';
+  static const umkmOrderDetail = '/umkm-order-detail';
+  static const addresses = '/addresses';
+  static const addressForm = '/address-form';
+  static const umkmChatbot = '/umkm-chatbot';
 }

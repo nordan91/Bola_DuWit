@@ -1,9 +1,11 @@
 import 'package:bola_duwit/app/data/models/product_model.dart';
 import 'package:bola_duwit/app/data/models/umkm_profile_model.dart';
 import 'package:bola_duwit/app/data/providers/api_provider.dart';
+import 'package:bola_duwit/app/widgets/app_snackbar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:share_plus/share_plus.dart';
 
 class StoreDetailController extends GetxController {
   final ApiProvider apiProvider = Get.find<ApiProvider>();
@@ -12,7 +14,7 @@ class StoreDetailController extends GetxController {
   final products = <Product>[].obs;
   final filteredProducts = <Product>[].obs;
   final isLoading = true.obs;
-  
+
   late TextEditingController searchController;
 
   @override
@@ -33,8 +35,8 @@ class StoreDetailController extends GetxController {
       fetchStoreProducts(argument.id);
     } else {
       if (kDebugMode) print("Argumen TIDAK VALID atau null.");
-      Get.back();
-      Get.snackbar('Error', 'Gagal memuat data toko.');
+      AppSnackbar.error('Gagal memuat data toko.');
+      Navigator.of(Get.context!).pop();
     }
 
     searchController.addListener(() {
@@ -57,8 +59,12 @@ class StoreDetailController extends GetxController {
         products.assignAll(productData.map((data) => Product.fromJson(data)));
         filteredProducts.assignAll(products);
       } else {
-        Get.snackbar('Gagal', response.body['message'] ?? 'Tidak bisa mengambil produk toko.');
+        AppSnackbar.error(
+          response.body['message'] ?? 'Tidak bisa mengambil produk toko.',
+        );
       }
+    } catch (e) {
+      AppSnackbar.error('Terjadi kesalahan: $e');
     } finally {
       isLoading.value = false;
     }
@@ -71,5 +77,18 @@ class StoreDetailController extends GetxController {
       filteredProducts.assignAll(products.where((product) =>
           product.namaProduk.toLowerCase().contains(query.toLowerCase())));
     }
+  }
+
+  void shareStore() {
+    if (umkmProfile.value == null) return;
+
+    final store = umkmProfile.value!;
+    final String shareText = 'Cek toko ${store.namaToko} di Bola DuWit!\n\n'
+        'Alamat: ${store.alamat}\n'
+        'Kunjungi website kami: https://bola-duwit.apk.com/store/${store.id}\n'
+        'Atau download aplikasi kami: https://apkpure.com/p/com.example.bola_duwit';
+
+    // ignore: deprecated_member_use
+    Share.share(shareText, subject: 'Toko ${store.namaToko} di Bola DuWit');
   }
 }

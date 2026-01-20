@@ -133,7 +133,7 @@ class ApiProvider extends GetxService {
 
   Future<Response> _multipartRequest(
       String method, String endpoint, Map<String, String> fields,
-      {XFile? imageFile}) async {
+      {XFile? imageFile, String imageFieldName = 'url_foto'}) async {
     try {
       var request =
           http.MultipartRequest(method, Uri.parse(_baseUrl + endpoint));
@@ -145,7 +145,7 @@ class ApiProvider extends GetxService {
           if (!kIsWeb) {
             // Mobile: use File path
             request.files.add(await http.MultipartFile.fromPath(
-              'url_foto',
+              imageFieldName,
               imageFile.path,
               filename: imageFile.name,
             ));
@@ -153,7 +153,7 @@ class ApiProvider extends GetxService {
             // Web: convert to bytes
             var bytes = await imageFile.readAsBytes();
             request.files.add(http.MultipartFile.fromBytes(
-              'url_foto',
+              imageFieldName,
               bytes,
               filename: imageFile.name,
             ));
@@ -235,11 +235,28 @@ class ApiProvider extends GetxService {
 
   // --- UMKM ---
   Future<Response> getUmkmProfile() => getData('umkm/profile');
-  Future<Response> createUmkmProfile(Map<String, dynamic> body) =>
-      postData('umkm/profile', body);
-  Future<Response> updateUmkmProfile(Map<String, dynamic> body) =>
-      putData('umkm/profile', body);
+  Future<Response> createUmkmProfile(Map<String, String> fields,
+          {XFile? imageFile}) =>
+      _multipartRequest('POST', 'umkm/profile', fields,
+          imageFile: imageFile, imageFieldName: 'url_foto_ktp');
+
+  Future<Response> updateUmkmProfile(Map<String, String> fields,
+      {XFile? imageFile}) {
+    fields['_method'] = 'PUT';
+    return _multipartRequest('POST', 'umkm/profile', fields,
+        imageFile: imageFile, imageFieldName: 'url_foto_ktp');
+  }
+
   Future<Response> toggleStoreStatus() => postData('umkm/toggle-store', {});
+
+  // Endpoint baru sesuai info backend
+  Future<Response> getUmkmOrders() => getData('umkm/orders');
+
+  Future<Response> updateUmkmTransactionStatus(String id, String status) =>
+      putData('umkm/orders/$id/status', {'status_transaksi': status});
+
+  Future<Response> updateGuestTransactionStatus(String id, String status) =>
+      putData('transaksi/$id/status', {'status_transaksi': status});
 
   // --- CART ---
   Future<Response> getCartItems() => getData('cart');
@@ -249,18 +266,59 @@ class ApiProvider extends GetxService {
       _patchData('cart/$cartId', {'quantity': quantity});
   Future<Response> removeCartItem(String cartId) => deleteData('cart/$cartId');
 
-  Future<Response> createTransaction(
-      String address, String paymentMethod) async {
-    return postData('transaksi', {
+  Future<Response> createTransaction(String address, String paymentMethod,
+      {double? latitude, double? longitude}) async {
+    final Map<String, dynamic> body = {
       'alamat_pengiriman': address,
       'metode_pembayaran': paymentMethod,
-    });
+    };
+    if (latitude != null) body['latitude'] = latitude;
+    if (longitude != null) body['longitude'] = longitude;
+    return postData('transaksi', body);
   }
 
   Future<Response> getUserTransactions() => getData('transaksi');
   Future<Response> getTransactionDetail(String id) => getData('transaksi/$id');
   Future<Response> getTransactionWhatsapp(String id) =>
       getData('transaksi/$id/whatsapp');
+
+  // --- PRODUCT STATISTICS ---
+  /// Get product statistics for UMKM dashboard
+  Future<Response> getProductStatistics() =>
+      getData('umkm/products/statistics');
+
+  /// Increment product view count (call when product detail is opened)
+  Future<Response> incrementProductView(String productId) =>
+      postData('products/$productId/view', {});
+
+  /// Toggle product favorite and update counter
+  Future<Response> toggleProductFavorite(String productId) =>
+      postData('products/$productId/favorite', {});
+
+  /// Get user's favorite products from backend
+  Future<Response> getUserFavorites() => getData('favorites');
+
+  // --- USER ADDRESSES ---
+  /// Get all saved addresses
+  Future<Response> getAddresses() => getData('addresses');
+
+  /// Get address detail
+  Future<Response> getAddressDetail(String id) => getData('addresses/$id');
+
+  /// Add new address
+  Future<Response> addAddress(Map<String, dynamic> body) =>
+      postData('addresses', body);
+
+  /// Update address
+  Future<Response> updateAddress(String id, Map<String, dynamic> body) =>
+      putData('addresses/$id', body);
+
+  /// Delete address
+  Future<Response> deleteAddress(String id) => deleteData('addresses/$id');
+
+  /// Set address as primary
+  Future<Response> setPrimaryAddress(String id) =>
+      postData('addresses/$id/set-primary', {});
 
   Future<Response> _patchData(
       String endpoint, Map<String, dynamic> body) async {

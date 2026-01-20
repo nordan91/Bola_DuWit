@@ -40,66 +40,189 @@ class StoreDetailView extends GetView<StoreDetailController> {
   Widget _buildSliverAppBar() {
     final store = controller.umkmProfile.value!;
     return SliverAppBar(
-      expandedHeight: 150.0,
+      expandedHeight: 180.0,
       pinned: true,
-      floating: true,
-      elevation: 1,
-      backgroundColor: AppTheme.primaryColor, // Seluruh AppBar berwarna merah
+      floating: false,
+      elevation: 0,
+      backgroundColor: AppTheme.primaryColor,
       iconTheme: const IconThemeData(color: Colors.white),
-      title: TextField(
-        controller: controller.searchController,
-        decoration: InputDecoration(
-          hintText: 'Cari di toko ${store.namaToko}...',
-          prefixIcon:
-              const Icon(Icons.search, size: 20, color: AppTheme.primaryColor),
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
-          fillColor: Colors.white,
-          filled: true,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide.none,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_rounded),
+        onPressed: () => Get.back(),
+      ),
+      title: Container(
+        height: 40,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: TextField(
+          controller: controller.searchController,
+          decoration: InputDecoration(
+            hintText: 'Cari di toko ${store.namaToko}...',
+            hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
+            prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
+            isDense: true,
+            contentPadding: EdgeInsets.zero,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
+          style: const TextStyle(fontSize: 13),
         ),
       ),
       actions: [
         IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.share_outlined, color: Colors.white)),
+          onPressed: controller.shareStore,
+          icon: const Icon(Icons.share_rounded, color: Colors.white),
+          tooltip: 'Bagikan Toko',
+        ),
+        const SizedBox(width: 8),
       ],
       flexibleSpace: FlexibleSpaceBar(
-        background: Padding(
-          padding: EdgeInsets.only(
-            top: Get.mediaQuery.padding.top + kToolbarHeight,
-            left: 16,
-            right: 16,
-            bottom: 16,
-          ),
-          child: Row(
-            children: [
-              const CircleAvatar(
-                radius: 30,
-                backgroundColor: AppTheme.accentColor,
-                child: Icon(Icons.store, color: Colors.white, size: 30),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Mengubah warna teks menjadi putih agar kontras
-                    Text(store.namaToko,
-                        style: AppTheme.heading1
-                            .copyWith(fontSize: 18, color: Colors.white)),
-                    Text(store.alamat,
-                        style:
-                            AppTheme.bodyText.copyWith(color: Colors.white70)),
+        background: Stack(
+          children: [
+            // Background gradient pattern
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppTheme.primaryColor,
+                    AppTheme.primaryColor.withValues(alpha: 0.8),
                   ],
                 ),
-              )
-            ],
-          ),
+              ),
+            ),
+
+            // Store Info Content
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.6),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Store Logo
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: CircleAvatar(
+                        radius: 28,
+                        backgroundColor: AppTheme.accentColor,
+                        child: const Icon(Icons.store_rounded,
+                            color: Colors.white, size: 28),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Store name & verification
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  store.namaToko,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    shadows: [
+                                      Shadow(
+                                        offset: Offset(0, 1),
+                                        blurRadius: 2,
+                                        color: Colors.black26,
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (store.terverifikasi) ...[
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.verified_rounded,
+                                  size: 18,
+                                  color: Colors.blue, // Verified blue color
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+
+                          // Address with icon
+                          Row(
+                            children: [
+                              const Icon(Icons.location_on_outlined,
+                                  color: Colors.white70, size: 12),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  store.alamat,
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          // Verified badge chip
+                          if (store.terverifikasi)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: Colors.blue.withValues(alpha: 0.5),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Toko Terverifikasi',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

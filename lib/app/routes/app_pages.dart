@@ -36,6 +36,13 @@ import 'package:bola_duwit/app/modules/checkout/bindings/checkout_binding.dart';
 import 'package:bola_duwit/app/modules/checkout/views/checkout_view.dart';
 import 'package:bola_duwit/app/modules/transaction_detail/bindings/transaction_detail_binding.dart';
 import 'package:bola_duwit/app/modules/transaction_detail/views/transaction_detail_view.dart';
+import 'package:bola_duwit/app/modules/umkm_order_detail/bindings/umkm_order_detail_binding.dart';
+import 'package:bola_duwit/app/modules/umkm_order_detail/views/umkm_order_detail_view.dart';
+import 'package:bola_duwit/app/modules/address/bindings/address_binding.dart';
+import 'package:bola_duwit/app/modules/address/views/address_list_view.dart';
+import 'package:bola_duwit/app/modules/address/views/address_form_view.dart';
+import 'package:bola_duwit/app/modules/umkm_chatbot/bindings/umkm_chatbot_binding.dart';
+import 'package:bola_duwit/app/modules/umkm_chatbot/views/umkm_chatbot_view.dart';
 
 part 'app_routes.dart';
 
@@ -119,6 +126,26 @@ class AppPages {
       name: _Paths.transactionDetail,
       page: () => const TransactionDetailView(),
       binding: TransactionDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.umkmOrderDetail,
+      page: () => const UmkmOrderDetailView(),
+      binding: UmkmOrderDetailBinding(),
+    ),
+    GetPage(
+      name: _Paths.addresses,
+      page: () => const AddressListView(),
+      binding: AddressBinding(),
+    ),
+    GetPage(
+      name: _Paths.addressForm,
+      page: () => const AddressFormView(),
+      binding: AddressBinding(),
+    ),
+    GetPage(
+      name: _Paths.umkmChatbot,
+      page: () => const UmkmChatbotView(),
+      binding: UmkmChatbotBinding(),
     ),
   ];
 }
